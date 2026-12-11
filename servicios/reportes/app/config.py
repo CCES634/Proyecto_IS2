@@ -8,6 +8,9 @@ class Config:
     INVENTARIO_URL = os.getenv("INVENTARIO_URL", "http://localhost:5003")
     CATALOGO_URL = os.getenv("CATALOGO_URL", "http://localhost:5002")
 
+    # Segundos que se guarda un reporte en caché (0 = sin caché)
+    CACHE_SEGUNDOS = int(os.getenv("REPORTES_CACHE_SEGUNDOS", "30"))
+
     API_TITLE = "Servicio de Reportes y Alertas - MotoPartes Andina"
     API_VERSION = "1.0.0"
     OPENAPI_VERSION = "3.0.3"

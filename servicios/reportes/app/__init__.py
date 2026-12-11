@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, g
 from flask_smorest import Api
 
 from .common import configurar_logging, registrar_health, registrar_manejo_errores
@@ -20,4 +20,12 @@ def create_app(config=None):
     api.register_blueprint(blp)
     registrar_manejo_errores(app)
     registrar_health(app, app.config["SERVICIO"])
+
+    @app.after_request
+    def _indicar_cache(respuesta):
+        # Permite ver en las pruebas si la respuesta salió de la caché
+        if "cache_hit" in g:
+            respuesta.headers["X-Cache"] = "HIT" if g.cache_hit else "MISS"
+        return respuesta
+
     return app
