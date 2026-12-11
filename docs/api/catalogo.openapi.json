@@ -1,0 +1,1049 @@
+{
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        },
+        "schemas": {
+            "Error": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "integer",
+                        "description": "Error code"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "Error name"
+                    },
+                    "message": {
+                        "type": "string",
+                        "description": "Error message"
+                    },
+                    "errors": {
+                        "type": "object",
+                        "description": "Errors",
+                        "additionalProperties": {}
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PaginationMetadata": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer",
+                        "description": "Total number of items."
+                    },
+                    "total_pages": {
+                        "type": "integer",
+                        "description": "Total number of pages."
+                    },
+                    "first_page": {
+                        "type": "integer",
+                        "description": "First available page number."
+                    },
+                    "last_page": {
+                        "type": "integer",
+                        "description": "Last available page number."
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": "Current page number."
+                    },
+                    "previous_page": {
+                        "type": "integer",
+                        "description": "Previous page number."
+                    },
+                    "next_page": {
+                        "type": "integer",
+                        "description": "Next page number."
+                    }
+                },
+                "additionalProperties": false
+            },
+            "Categoria": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "nombre": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 80
+                    },
+                    "descripcion": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "nullable": true
+                    },
+                    "padre_id": {
+                        "type": "integer",
+                        "description": "Si se indica, es una subcategoría",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "nombre"
+                ],
+                "additionalProperties": false
+            },
+            "CategoriaDetalle": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "nombre": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 80
+                    },
+                    "descripcion": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "nullable": true
+                    },
+                    "padre_id": {
+                        "type": "integer",
+                        "description": "Si se indica, es una subcategoría",
+                        "nullable": true
+                    },
+                    "subcategorias": {
+                        "type": "array",
+                        "readOnly": true,
+                        "items": {
+                            "$ref": "#/components/schemas/Categoria"
+                        }
+                    }
+                },
+                "required": [
+                    "nombre"
+                ],
+                "additionalProperties": false
+            },
+            "CategoriaActualizar": {
+                "type": "object",
+                "properties": {
+                    "nombre": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 80
+                    },
+                    "descripcion": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "nullable": true
+                    },
+                    "padre_id": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ModeloMoto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "marca": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 50
+                    },
+                    "modelo": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                    },
+                    "cilindraje": {
+                        "type": "integer",
+                        "minimum": 50,
+                        "maximum": 2000,
+                        "nullable": true
+                    },
+                    "anio_desde": {
+                        "type": "integer",
+                        "minimum": 1950,
+                        "maximum": 2100,
+                        "nullable": true
+                    },
+                    "anio_hasta": {
+                        "type": "integer",
+                        "minimum": 1950,
+                        "maximum": 2100,
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "marca",
+                    "modelo"
+                ],
+                "additionalProperties": false
+            },
+            "Producto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "codigo_sku": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9][A-Z0-9-]{2,29}$"
+                    },
+                    "nombre": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 120
+                    },
+                    "descripcion": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "nullable": true
+                    },
+                    "categoria_id": {
+                        "type": "integer"
+                    },
+                    "categoria": {
+                        "readOnly": true
+                    },
+                    "unidad_medida": {
+                        "type": "string",
+                        "default": "UNIDAD",
+                        "enum": [
+                            "UNIDAD",
+                            "PAR",
+                            "KIT",
+                            "JUEGO",
+                            "LITRO",
+                            "GALON",
+                            "METRO",
+                            "CAJA"
+                        ]
+                    },
+                    "precio_costo": {
+                        "type": "number",
+                        "minimum": 0.0
+                    },
+                    "precio_venta": {
+                        "type": "number",
+                        "minimum": 0.0
+                    },
+                    "proveedor_id": {
+                        "type": "integer",
+                        "description": "Id del proveedor (servicio de Compras)",
+                        "nullable": true
+                    },
+                    "activo": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "compatibilidad": {
+                        "readOnly": true
+                    },
+                    "modelos_ids": {
+                        "type": "array",
+                        "writeOnly": true,
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "creado_en": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "actualizado_en": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "categoria_id",
+                    "codigo_sku",
+                    "nombre",
+                    "precio_costo",
+                    "precio_venta"
+                ],
+                "additionalProperties": false
+            },
+            "ProductosPaginados": {
+                "type": "object",
+                "properties": {
+                    "pagina_actual": {
+                        "type": "integer"
+                    },
+                    "total_paginas": {
+                        "type": "integer"
+                    },
+                    "total_registros": {
+                        "type": "integer"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Producto"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ProductoActualizar": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "codigo_sku": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9][A-Z0-9-]{2,29}$"
+                    },
+                    "nombre": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 120
+                    },
+                    "descripcion": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "nullable": true
+                    },
+                    "categoria_id": {
+                        "type": "integer"
+                    },
+                    "categoria": {
+                        "readOnly": true
+                    },
+                    "unidad_medida": {
+                        "type": "string",
+                        "enum": [
+                            "UNIDAD",
+                            "PAR",
+                            "KIT",
+                            "JUEGO",
+                            "LITRO",
+                            "GALON",
+                            "METRO",
+                            "CAJA"
+                        ]
+                    },
+                    "precio_costo": {
+                        "type": "number",
+                        "minimum": 0.0
+                    },
+                    "precio_venta": {
+                        "type": "number",
+                        "minimum": 0.0
+                    },
+                    "proveedor_id": {
+                        "type": "integer",
+                        "description": "Id del proveedor (servicio de Compras)",
+                        "nullable": true
+                    },
+                    "activo": {
+                        "type": "boolean"
+                    },
+                    "compatibilidad": {
+                        "readOnly": true
+                    },
+                    "modelos_ids": {
+                        "type": "array",
+                        "writeOnly": true,
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "creado_en": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "actualizado_en": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ConsultaLote": {
+                "type": "object",
+                "properties": {
+                    "productos_ids": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 500,
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "required": [
+                    "productos_ids"
+                ],
+                "additionalProperties": false
+            },
+            "ProductoResumen": {
+                "type": "object",
+                "properties": {
+                    "producto_id": {
+                        "type": "integer"
+                    },
+                    "codigo_sku": {
+                        "type": "string"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    },
+                    "categoria": {
+                        "readOnly": true
+                    },
+                    "unidad_medida": {
+                        "type": "string"
+                    },
+                    "precio_costo": {
+                        "type": "number"
+                    },
+                    "precio_venta": {
+                        "type": "number"
+                    },
+                    "proveedor_id": {
+                        "type": "integer"
+                    },
+                    "activo": {
+                        "type": "boolean"
+                    },
+                    "compatibilidad": {
+                        "readOnly": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ConsultaLoteRespuesta": {
+                "type": "object",
+                "properties": {
+                    "productos": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProductoResumen"
+                        }
+                    },
+                    "no_encontrados": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            }
+        },
+        "responses": {
+            "UNPROCESSABLE_CONTENT": {
+                "description": "Unprocessable Content",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            },
+            "DEFAULT_ERROR": {
+                "description": "Default error response",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "security": [
+        {
+            "bearerAuth": []
+        }
+    ],
+    "paths": {
+        "/api/catalogo/categorias": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "padre_id",
+                        "description": "Lista las subcategorías de esta categoría",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "raiz",
+                        "description": "true = solo categorías principales",
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Categoria"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Lista categorías (o subcategorías de una categoría)",
+                "tags": [
+                    "catalogo"
+                ]
+            },
+            "post": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Categoria"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Categoria"
+                            }
+                        }
+                    }
+                },
+                "summary": "Crea una categoría o subcategoría",
+                "tags": [
+                    "catalogo"
+                ]
+            }
+        },
+        "/api/catalogo/categorias/{categoria_id}": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CategoriaDetalle"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Consulta una categoría con sus subcategorías",
+                "tags": [
+                    "catalogo"
+                ]
+            },
+            "put": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Categoria"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CategoriaActualizar"
+                            }
+                        }
+                    }
+                },
+                "summary": "Actualiza una categoría",
+                "tags": [
+                    "catalogo"
+                ]
+            },
+            "delete": {
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Elimina una categoría sin productos ni subcategorías",
+                "tags": [
+                    "catalogo"
+                ]
+            },
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "categoria_id",
+                    "required": true,
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                }
+            ]
+        },
+        "/api/catalogo/modelos": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ModeloMoto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Lista los modelos de moto registrados",
+                "tags": [
+                    "catalogo"
+                ]
+            },
+            "post": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModeloMoto"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ModeloMoto"
+                            }
+                        }
+                    }
+                },
+                "summary": "Registra un modelo de moto",
+                "tags": [
+                    "catalogo"
+                ]
+            }
+        },
+        "/api/catalogo/productos": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "description": "Texto a buscar en nombre o código SKU",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "codigo",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "categoria_id",
+                        "description": "Incluye las subcategorías",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "proveedor_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "compatible",
+                        "description": "Modelo de moto, ej. FZ16",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "activo",
+                        "schema": {
+                            "type": "boolean",
+                            "default": true
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "minimum": 1,
+                            "maximum": 500
+                        },
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProductosPaginados"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Busca y filtra productos (nombre, código, categoría, proveedor, compatibilidad)",
+                "tags": [
+                    "catalogo"
+                ]
+            },
+            "post": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Producto"
+                            }
+                        }
+                    }
+                },
+                "summary": "Crea un producto",
+                "tags": [
+                    "catalogo"
+                ]
+            }
+        },
+        "/api/catalogo/productos/compatibles": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "modelo",
+                        "description": "Modelo de moto, ej. FZ16",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "marca",
+                        "description": "Marca, ej. Yamaha",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "anio",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1950,
+                            "maximum": 2100
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "minimum": 1,
+                            "maximum": 500
+                        },
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProductosPaginados"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "RF15 - Repuestos compatibles con un modelo (y opcionalmente marca/año) de moto",
+                "tags": [
+                    "catalogo"
+                ]
+            }
+        },
+        "/api/catalogo/productos/{producto_id}": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Consulta un producto",
+                "tags": [
+                    "catalogo"
+                ]
+            },
+            "put": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Producto"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProductoActualizar"
+                            }
+                        }
+                    }
+                },
+                "summary": "Actualiza un producto (solo los campos enviados)",
+                "tags": [
+                    "catalogo"
+                ]
+            },
+            "delete": {
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Da de baja un producto (borrado lógico para conservar la trazabilidad)",
+                "tags": [
+                    "catalogo"
+                ]
+            },
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "producto_id",
+                    "required": true,
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                }
+            ]
+        },
+        "/api/catalogo/productos/consulta": {
+            "post": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConsultaLoteRespuesta"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ConsultaLote"
+                            }
+                        }
+                    }
+                },
+                "summary": "Consulta varios productos por id (contrato usado por Reportes e Inventario)",
+                "tags": [
+                    "catalogo"
+                ]
+            }
+        }
+    },
+    "info": {
+        "title": "Servicio de Catálogo - MotoPartes Andina",
+        "version": "1.0.0"
+    },
+    "tags": [
+        {
+            "name": "catalogo",
+            "description": "Productos, categorías y compatibilidad"
+        }
+    ],
+    "openapi": "3.0.3"
+}
