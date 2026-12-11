@@ -159,7 +159,11 @@ def main():
     parser.add_argument("--host", default="http://localhost:8000")
     parser.add_argument("--ids", default=",".join(PRUEBAS))
     parser.add_argument("--escala", type=float, default=1.0, help="Multiplica el número de usuarios")
+    parser.add_argument("--salida", default="resultados",
+                        help="Carpeta de resultados (p. ej. entrega4/antes y entrega4/despues)")
     args = parser.parse_args()
+    global RESULTADOS
+    RESULTADOS = os.path.join(AQUI, args.salida)
     os.makedirs(RESULTADOS, exist_ok=True)
     for i in args.ids.split(","):
         ejecutar(i, args.host, args.escala)
