@@ -25,6 +25,7 @@ services:
       - ./interfaz/index.html:/usr/share/nginx/html/index.html:ro
       - ./interfaz/estilos.css:/usr/share/nginx/html/estilos.css:ro
       - ./interfaz/panel.js:/usr/share/nginx/html/panel.js:ro
+      - ./interfaz/logo.png:/usr/share/nginx/html/logo.png:ro
       - ./interfaz/taller.png:/usr/share/nginx/html/taller.png:ro
 
   mysql:
