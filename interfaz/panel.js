@@ -79,9 +79,29 @@ function abrir(nombre) {
   filtros = {};
   const nav = $("nav");
   nav.replaceChildren();
-  for (const opcion of ["Resumen", ...Object.keys(vistas),"Reportes", ...(admin() ? ["Usuarios"] : [])]) {
-    const b = boton(opcion, () => abrir(opcion));
-    if (opcion === nombre) b.setAttribute("aria-current","page");
+  const grupos = {
+    Resumen:["Resumen"],
+    Catálogo:["Catálogo","Categorías","Modelos"],
+    Inventario:["Existencias","Kardex","Bodegas","Alertas"],
+    Compras:["Compras","Proveedores"],
+    Reportes:["Reportes"]
+  };
+  if (admin()) grupos.Usuarios = ["Usuarios"];
+  const subnav = $("#subnav");
+  subnav.replaceChildren();
+  for (const [grupo, opciones] of Object.entries(grupos)) {
+    const b = boton(grupo, () => abrir(opciones[0]));
+    b.prepend(icono(grupo));
+    if (opciones.includes(nombre)) {
+      b.setAttribute("aria-current","page");
+      if (opciones.length > 1) {
+        for (const opcion of opciones) {
+          const enlace = boton(opcion, () => abrir(opcion));
+          if (opcion === nombre) enlace.setAttribute("aria-current","page");
+          subnav.append(enlace);
+        }
+      }
+    }
     nav.append(b);
   }
   $("#salir").onclick = async () => {
@@ -140,7 +160,8 @@ function buscador() {
 }
 async function cargar() {
   const actual = ++revision;
-  $("#titulo").textContent = seccion;
+  $("#titulo").textContent = seccion === "Resumen" ? "Panel de inventario" : seccion;
+  $("#fecha").textContent = "";
   contenido.replaceChildren();
   aviso.textContent = "Consultando…";
   try {
@@ -150,14 +171,7 @@ async function cargar() {
     } else if (seccion === "Resumen") {
       const datos = await api("reportes/dashboard");
       if (actual !== revision) return;
-      const cards = elemento("div");
-      cards.className = "metricas";
-      for (const [titulo,valor] of [["Valor del inventario",formatos.format(datos.valor_total_inventario)],["Unidades",datos.unidades_en_stock],["Productos en alerta",datos.productos_en_alerta],["Quiebres de stock",datos.quiebres_de_stock]]) {
-        const card = elemento("div",titulo);
-        card.append(elemento("strong",valor));
-        cards.append(card);
-      }
-      contenido.append(cards, grafico("Valor por bodega",datos.valor_por_bodega), elemento("h3","Mayor rotación · 30 días"), tabla(datos.top_mayor_rotacion,rotacion));
+      resumen(datos);
     } else {
       if (seccion === "Catálogo") contenido.append(buscador());
       const [ruta,columnas] = recurso();
@@ -443,4 +457,84 @@ function accionesFila() {
     }
     return botones;
   };
+}
+
+function icono(nombre) {
+  const trazos = {
+    Resumen:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+    Catálogo:"M3 6l9-4 9 4v12l-9 4-9-4z M3 6l9 5 9-5 M12 11v11 M7.5 4l9 4.5",
+    Inventario:"M2 21V8l10-6 10 6v13H2z M6 21V10h12v11 M6 14h12 M6 18h12",
+    Compras:"M2 3h3l3 13h11l3-10H6 M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0 M20 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0",
+    Reportes:"M3 3v18h18 M8 16v-5 M13 16V5 M18 16V8",
+    Usuarios:"M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M3 21v-2a8 5 0 0 1 16 0v2",
+    Alertas:"M12 2L2 21h20z M12 9v5 M12 17v.5",
+    Agotados:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8 12h8"
+  };
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns,"svg");
+  const path = document.createElementNS(ns,"path");
+  svg.setAttribute("viewBox","0 0 24 24");
+  svg.setAttribute("aria-hidden","true");
+  path.setAttribute("d",trazos[nombre]);
+  svg.append(path);
+  return svg;
+}
+
+function resumen(datos) {
+  $("#fecha").textContent = "Actualizado el " + new Date(datos.generado_en).toLocaleString("es-CO", {
+    dateStyle:"long", timeStyle:"short"
+  });
+  const cards = elemento("div");
+  cards.className = "metricas";
+  const indicadores = [
+    ["Valor del inventario", formatos.format(datos.valor_total_inventario), "Reportes","Reportes"],
+    ["Unidades en stock", datos.unidades_en_stock, "Catálogo","Existencias"],
+    ["Productos en alerta", datos.productos_en_alerta, "Alertas","Alertas"],
+    ["Agotados", datos.quiebres_de_stock, "Agotados","Alertas"]
+  ];
+  for (const [titulo,valor,simbolo,destino] of indicadores) {
+    const card = boton(titulo,()=>abrir(destino));
+    card.append(icono(simbolo),elemento("strong",valor));
+    cards.append(card);
+  }
+  const graficos = elemento("div");
+  graficos.className = "graficos";
+  const reparto = elemento("section");
+  reparto.append(elemento("h2","Valor por bodega"),elemento("p","Participación en el inventario total"));
+  const distribucion = elemento("div");
+  distribucion.className = "distribucion";
+  const anillo = elemento("div");
+  anillo.className = "anillo";
+  const leyenda = elemento("div");
+  const total = datos.valor_total_inventario;
+  let inicio = 0;
+  const segmentos = [];
+  for (const [i,[nombre,valor]] of Object.entries(datos.valor_por_bodega).entries()) {
+    const color = ["#07549b","#54bded","#5065cb","#178995"][i%4];
+    const porcentaje = total ? 100*valor/total : 0;
+    segmentos.push(color+" "+inicio+"% "+(inicio+porcentaje)+"%");
+    inicio += porcentaje;
+    const fila = elemento("p",nombre+" · "+porcentaje.toFixed(1)+" %");
+    fila.style.borderLeftColor = color;
+    fila.append(elemento("strong",formatos.format(valor)));
+    leyenda.append(fila);
+  }
+  if (total) anillo.style.background = "conic-gradient("+segmentos.join(",")+")";
+  else leyenda.append(elemento("p","Sin valor registrado"));
+  distribucion.append(anillo,leyenda);
+  reparto.append(distribucion);
+  const salidas = elemento("section");
+  salidas.append(elemento("h2","Repuestos con más salidas"),elemento("p","Unidades despachadas en los últimos 30 días"));
+  const filas = datos.top_mayor_rotacion.filter(item=>item.unidades_salida>0);
+  if (!filas.length) salidas.append(elemento("p","Sin salidas durante este periodo."));
+  for (const item of filas) {
+    const fila = elemento("label",item.nombre);
+    const barra = elemento("progress");
+    barra.max = filas[0].unidades_salida;
+    barra.value = item.unidades_salida;
+    fila.append(elemento("strong",barra.value),barra);
+    salidas.append(fila);
+  }
+  graficos.append(reparto,salidas);
+  contenido.append(cards,graficos,elemento("h3","Detalle de rotación · 30 días"),tabla(datos.top_mayor_rotacion,rotacion));
 }
