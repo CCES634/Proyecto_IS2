@@ -24,10 +24,17 @@
   </div>
 </section>
 <section id="panel" hidden>
-  <aside><img class="marca" src="logo.png" alt="MotoPartes Andina S.A.S."><nav aria-label="Principal"></nav></aside>
+  <header>
+    <img class="marca" src="logo.png" alt="MotoPartes Andina S.A.S.">
+    <strong id="identidad"></strong><button id="clave">Contraseña</button><button id="salir">Salir</button>
+  </header>
   <main>
-    <header><strong id="identidad"></strong><button id="clave">Contraseña</button><button id="salir">Salir</button></header>
-    <article><h1 id="titulo"></h1><div id="contenido"></div></article>
+    <nav aria-label="Principal"></nav>
+    <div id="subnav" aria-label="Secciones" role="group"></div>
+    <article>
+      <div class="banda"><h1 id="titulo"></h1><p id="fecha"></p></div>
+      <div id="contenido"></div>
+    </article>
   </main>
 </section>
 <p id="aviso" role="status"></p>
