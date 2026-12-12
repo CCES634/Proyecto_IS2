@@ -1,0 +1,38 @@
+:root { color-scheme:dark; --fondo:#191a18; --papel:#f3ebdb; --acento:#ff9855; --borde:#515048; font:16px/1.5 system-ui,sans-serif }
+* { box-sizing:border-box }
+body { margin:0; background:var(--fondo); color:var(--papel) }
+[hidden] { display:none!important }
+header,main { padding-inline:clamp(1rem,5vw,6rem) }
+header { min-height:5rem; border-bottom:1px solid var(--borde); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem }
+.marca { font-size:1.35rem; letter-spacing:-.05em }
+.marca i,em { color:var(--acento) }
+#identidad,.placa { font: .83rem monospace; letter-spacing:.08em }
+#acceso { display:grid; grid-template-columns:1.3fr 1fr; min-height:70vh; margin-top:4vh; border:1px solid var(--borde) }
+.portada { position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(130deg,#302e28,#24221f 62%,#533822); padding:clamp(2rem,5vw,5rem) }
+.placa { text-transform:uppercase; border-top:3px solid var(--acento); padding-top:.8rem }
+h1,h2 { line-height:.98; letter-spacing:-.055em; margin:.65em 0; font-family:Impact,'Arial Narrow',system-ui,sans-serif }
+h1 { font-size:clamp(2.5rem,6vw,6rem) }
+h2 { font-size:2rem }
+.rueda { position:absolute; z-index:-1; bottom:-11rem; right:-7rem; width:27rem; aspect-ratio:1; border-radius:50%; border:2rem solid #34302a; box-shadow:0 0 0 2px #958270,inset 0 0 0 5px #938272; background:radial-gradient(circle,#403930 0 10%,transparent 11%),repeating-conic-gradient(from 15deg,transparent 0 13deg,#706457 13deg 14deg,transparent 15deg) }
+#login { align-self:center; padding:clamp(1.5rem,5vw,5rem); display:grid; gap:1rem }
+label { display:grid; gap:.35rem; color:#e1d9cb; font-size:.92rem }
+input,select,button { font:inherit; border:1px solid var(--borde); border-radius:3px; padding:.7rem .85rem; color:inherit; background:#22231f; min-width:0 }
+button { cursor:pointer; font-weight:650 }
+button:hover,button[aria-current="page"] { border-color:var(--acento); color:var(--acento) }
+form button { background:var(--acento); color:#211910; border:0 }
+form button:hover { background:#ffae7a; color:#211910 }
+:focus-visible { outline:3px solid #ffd78b; outline-offset:3px }
+button:disabled { opacity:.55; cursor:wait }
+nav,.acciones,.filtros { display:flex; flex-wrap:wrap; align-items:end; gap:.6rem; margin:1.4rem 0 }
+nav button { font-size:.9rem }
+article { border-top:1px solid var(--borde); padding-block:1rem 2rem }
+article h1 { font-size:clamp(2.4rem,4vw,4rem) }
+.metricas,.campos { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:1rem }
+.metricas div { border-top:3px solid var(--acento); padding:1.2rem; background:#272823 }
+.metricas strong { display:block; font-size:clamp(1.6rem,3vw,3rem); letter-spacing:-.05em }
+.tabla { overflow:auto; margin:1.2rem 0 }
+table { width:100%; border-collapse:collapse; text-align:left }
+th,td { padding:.8rem; border-bottom:1px solid var(--borde) }
+th { font: .85rem monospace; text-transform:uppercase; color:var(--acento) }
+#aviso { color:#ffba88 }
+@media(max-width:720px){ #acceso { grid-template-columns:1fr } .portada { min-height:14rem } .rueda { width:16rem; bottom:-7rem } header { padding-block:.8rem } }
