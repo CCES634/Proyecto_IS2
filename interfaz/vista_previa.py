@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-ARCHIVOS = {"/taller.png": ("taller.png", "image/png"), "/": ("index.html", "text/html"), "/panel.js": ("panel.js", "text/javascript"),
+ARCHIVOS = {"/logo.png": ("logo.png", "image/png"), "/taller.png": ("taller.png", "image/png"), "/": ("index.html", "text/html"), "/panel.js": ("panel.js", "text/javascript"),
             "/estilos.css": ("estilos.css", "text/css")}
 RAIZ = Path(__file__).resolve().parent
 
