@@ -1,38 +1,74 @@
-:root { color-scheme:dark; --fondo:#191a18; --papel:#f3ebdb; --acento:#ff9855; --borde:#515048; font:16px/1.5 system-ui,sans-serif }
+:root {
+  color-scheme:dark;
+  --tinta:#f6f1e7;
+  --cobre:#ff9352;
+  --linea:#42423e;
+  --panel:#222321;
+  background:#161715;
+  color:var(--tinta);
+  font:15px/1.5 system-ui,sans-serif;
+}
 * { box-sizing:border-box }
-body { margin:0; background:var(--fondo); color:var(--papel) }
 [hidden] { display:none!important }
-header,main { padding-inline:clamp(1rem,5vw,6rem) }
-header { min-height:5rem; border-bottom:1px solid var(--borde); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem }
-.marca { font-size:1.35rem; letter-spacing:-.05em }
-.marca i,em { color:var(--acento) }
-#identidad,.placa { font: .83rem monospace; letter-spacing:.08em }
-#acceso { display:grid; grid-template-columns:1.3fr 1fr; min-height:70vh; margin-top:4vh; border:1px solid var(--borde) }
-.portada { position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(130deg,#302e28,#24221f 62%,#533822); padding:clamp(2rem,5vw,5rem) }
-.placa { text-transform:uppercase; border-top:3px solid var(--acento); padding-top:.8rem }
-h1,h2 { line-height:.98; letter-spacing:-.055em; margin:.65em 0; font-family:Impact,'Arial Narrow',system-ui,sans-serif }
-h1 { font-size:clamp(2.5rem,6vw,6rem) }
-h2 { font-size:2rem }
-.rueda { position:absolute; z-index:-1; bottom:-11rem; right:-7rem; width:27rem; aspect-ratio:1; border-radius:50%; border:2rem solid #34302a; box-shadow:0 0 0 2px #958270,inset 0 0 0 5px #938272; background:radial-gradient(circle,#403930 0 10%,transparent 11%),repeating-conic-gradient(from 15deg,transparent 0 13deg,#706457 13deg 14deg,transparent 15deg) }
-#login { align-self:center; padding:clamp(1.5rem,5vw,5rem); display:grid; gap:1rem }
-label { display:grid; gap:.35rem; color:#e1d9cb; font-size:.92rem }
-input,select,button { font:inherit; border:1px solid var(--borde); border-radius:3px; padding:.7rem .85rem; color:inherit; background:#22231f; min-width:0 }
-button { cursor:pointer; font-weight:650 }
-button:hover,button[aria-current="page"] { border-color:var(--acento); color:var(--acento) }
-form button { background:var(--acento); color:#211910; border:0 }
-form button:hover { background:#ffae7a; color:#211910 }
-:focus-visible { outline:3px solid #ffd78b; outline-offset:3px }
-button:disabled { opacity:.55; cursor:wait }
-nav,.acciones,.filtros { display:flex; flex-wrap:wrap; align-items:end; gap:.6rem; margin:1.4rem 0 }
-nav button { font-size:.9rem }
-article { border-top:1px solid var(--borde); padding-block:1rem 2rem }
-article h1 { font-size:clamp(2.4rem,4vw,4rem) }
+body,h1,h2,h3,p { margin:0 }
+button,input,select { color:inherit; border:1px solid var(--linea); background:#191a18; padding:.72rem .9rem; border-radius:5px; font:inherit; min-width:0; max-width:100% }
+button { cursor:pointer; font-weight:600; font-size:.93rem }
+button:hover,button[aria-current] { color:var(--cobre); border-color:var(--cobre) }
+button:disabled { opacity:.5; cursor:wait }
+:focus-visible { outline:2px solid var(--cobre); outline-offset:3px }
+form button:not([type=button]),.primario { background:var(--cobre); border-color:transparent; color:#23180f }
+form button:not([type=button]):hover,.primario:hover { background:#ffb583 }
+small,th { text-transform:uppercase; font: bold .76rem/1.5 monospace; letter-spacing:.12em; color:var(--cobre) }
+small { display:block; margin-bottom:.7rem }
+h1,h2,.marca { font-family:Impact,'Arial Narrow',sans-serif; letter-spacing:-.035em; line-height:1.04 }
+h1 { font-size:clamp(2.4rem,4vw,4rem); margin:1.7rem 0 }
+h2 { font-size:2.1rem; margin-bottom:1.6rem }
+h3 { margin:1.8rem 0 1rem }
+.marca { font-size:1.32rem; font-weight:900; white-space:nowrap }
+i,em,h1 span,[role=alert] { color:var(--cobre) }
+#acceso { min-height:100svh; display:grid; grid-template-columns:56% 44% }
+.foto { padding:6vw; background:linear-gradient(#100f0ddd,transparent 67%),url(taller.png) center/cover }
+.foto h1 { font-size:clamp(3rem,7vw,8rem); text-transform:uppercase; font-style:italic; margin-top:8vh; text-shadow:0 4px 20px #0008 }
+.entrada { display:grid; place-items:center; padding:2rem }
+#login { width:min(100%,24rem) }
+label { display:grid; gap:.45rem; color:#dfdbd2; font-size:.93rem; min-width:0 }
+input,select { width:100%; background:#10110f; font-size:1rem }
+#login label { margin-bottom:1.3rem }
+#login button { width:100%; padding:1rem }
+.texto { border:0; background:none; color:#ddd3c5 }
+#panel { display:grid; grid-template-columns:16rem minmax(0,1fr); min-height:100svh }
+aside { padding:2rem 1rem; background:#10110f; border-right:1px solid var(--linea) }
+nav { display:grid; gap:.3rem; margin-top:2rem }
+nav button { background:none; border:1px solid transparent; text-align:left; color:#c2bfb7 }
+nav button[aria-current] { background:#30231b; border-color:transparent; border-left:3px solid var(--cobre) }
+header,.acciones,.filtros { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem }
+header { padding:1rem 4%; border-bottom:1px solid var(--linea) }
+header strong { margin-right:auto }
+article { padding:0 4% 5rem }
 .metricas,.campos { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:1rem }
-.metricas div { border-top:3px solid var(--acento); padding:1.2rem; background:#272823 }
-.metricas strong { display:block; font-size:clamp(1.6rem,3vw,3rem); letter-spacing:-.05em }
-.tabla { overflow:auto; margin:1.2rem 0 }
-table { width:100%; border-collapse:collapse; text-align:left }
-th,td { padding:.8rem; border-bottom:1px solid var(--borde) }
-th { font: .85rem monospace; text-transform:uppercase; color:var(--acento) }
-#aviso { color:#ffba88 }
-@media(max-width:720px){ #acceso { grid-template-columns:1fr } .portada { min-height:14rem } .rueda { width:16rem; bottom:-7rem } header { padding-block:.8rem } }
+.metricas div,.grafico { background:var(--panel); padding:1.4rem; border-radius:7px; border:1px solid #343532 }
+.metricas strong { display:block; font-size:clamp(1.55rem,2.25vw,2.7rem); letter-spacing:-.05em; overflow-wrap:anywhere }
+.metricas div:first-child { grid-column:span 2; background:#f69759; color:#24170e }
+.grafico label { margin:.7rem 0 }
+progress { width:100%; accent-color:var(--cobre) }
+.tabla { overflow:auto; margin:1.3rem 0; background:var(--panel); border-radius:6px }
+table { border-collapse:collapse; text-align:left; width:100% }
+th,td { padding:.9rem; border-bottom:1px solid #373834 }
+td button { padding:.4rem .65rem; margin:2px }
+tr:hover { background:#ffffff05 }
+.filtros,.acciones { margin:1.2rem 0; align-items:end }
+dialog { width:min(93vw,40rem); padding:2rem; color:inherit; background:var(--panel); border:1px solid var(--linea); border-radius:10px }
+dialog::backdrop { background:#000b }
+[role=alert] { margin-top:1rem }
+#aviso:not(:empty) { position:fixed; right:1rem; bottom:1rem; max-width:min(90vw,30rem); background:#36271d; color:#ffe4c8; padding:1rem; border-left:4px solid var(--cobre); box-shadow:0 4px 22px #0006 }
+@media(max-width:850px) {
+  #panel,#acceso { display:block }
+  .foto { min-height:36svh; background-position:center 58% }
+  .foto h1 { margin:2rem 0 0; font-size:2.8rem }
+  aside { padding:1rem }
+  nav { margin-top:1rem; display:flex; overflow:auto }
+  nav button { white-space:nowrap }
+  .metricas div:first-child { grid-column:1/-1 }
+  header strong { width:100% }
+  .filtros label { width:100% }
+}
