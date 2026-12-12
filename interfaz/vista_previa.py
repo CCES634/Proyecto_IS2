@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-ARCHIVOS = {"/": ("index.html", "text/html"), "/panel.js": ("panel.js", "text/javascript"),
+ARCHIVOS = {"/taller.png": ("taller.png", "image/png"), "/": ("index.html", "text/html"), "/panel.js": ("panel.js", "text/javascript"),
             "/estilos.css": ("estilos.css", "text/css")}
 RAIZ = Path(__file__).resolve().parent
 
@@ -22,7 +22,7 @@ class Vista(BaseHTTPRequestHandler):
             nombre, tipo = recurso
             contenido = (RAIZ / nombre).read_bytes()
             self.send_response(200)
-            self.send_header("Content-Type", tipo + "; charset=utf-8")
+            self.send_header("Content-Type", tipo if tipo.startswith("image/") else tipo + "; charset=utf-8")
             self.end_headers()
             self.wfile.write(contenido)
         else:
@@ -54,6 +54,9 @@ class Vista(BaseHTTPRequestHandler):
             conexion.close()
 
     do_POST = consultar_gateway
+    do_PATCH = consultar_gateway
+    do_PUT = consultar_gateway
+    do_DELETE = consultar_gateway
 
 
 if __name__ == "__main__":
