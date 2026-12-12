@@ -25,7 +25,6 @@ h1 { font-size:clamp(2.4rem,4vw,4rem); margin:1.7rem 0 }
 h2 { font-size:2.1rem; margin-bottom:1.6rem }
 h3 { margin:1.8rem 0 1rem }
 .marca { display:block; width:min(100%,16rem); height:auto; filter:drop-shadow(0 2px 5px #0009) }
-aside .marca { width:12rem; margin:auto }
 .foto .marca { width:clamp(10rem,20vw,18rem) }
 h1 span,[role=alert] { color:var(--azul) }
 #acceso { min-height:100svh; display:grid; grid-template-columns:56% 44% }
@@ -38,19 +37,8 @@ input,select { width:100%; background:#061120; font-size:1rem }
 #login label { margin-bottom:1.3rem }
 #login button { width:100%; padding:1rem }
 .texto { border:0; background:none; color:#bfdbf7 }
-#panel { display:grid; grid-template-columns:16rem minmax(0,1fr); min-height:100svh }
-aside { padding:2rem 1rem; background:#061120; border-right:1px solid var(--linea) }
-nav { display:grid; gap:.3rem; margin-top:2rem }
-nav button { background:none; border:1px solid transparent; text-align:left; color:#c0cfe2 }
-nav button[aria-current] { background:#103458; border-color:transparent; border-left:3px solid var(--azul) }
 header,.acciones,.filtros { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem }
-header { padding:1rem 4%; border-bottom:1px solid var(--linea) }
-header strong { margin-right:auto }
-article { padding:0 4% 5rem }
-.metricas,.campos { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:1rem }
-.metricas div,.grafico { background:var(--panel); padding:1.4rem; border-radius:7px; border:1px solid #233d58 }
-.metricas strong { display:block; font-size:clamp(1.55rem,2.25vw,2.7rem); letter-spacing:-.05em; overflow-wrap:anywhere }
-.metricas div:first-child { grid-column:span 2; background:#07549b; color:#ffffff }
+.campos { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:1rem }
 .grafico label { margin:.7rem 0 }
 progress { width:100%; accent-color:var(--azul) }
 .tabla { overflow:auto; margin:1.3rem 0; background:var(--panel); border-radius:6px }
@@ -64,14 +52,106 @@ dialog::backdrop { background:#000b }
 [role=alert] { margin-top:1rem }
 #aviso:not(:empty) { position:fixed; right:1rem; bottom:1rem; max-width:min(90vw,30rem); background:#10345a; color:#e0efff; padding:1rem; border-left:4px solid var(--azul); box-shadow:0 4px 22px #0006 }
 @media(max-width:850px) {
-  #panel,#acceso { display:block }
+  #acceso { display:block }
   .foto { min-height:36svh; background-position:center 58% }
   .foto h1 { margin:2rem 0 0; font-size:2.8rem }
-  aside { padding:1rem }
-  aside .marca { width:9rem }
-  nav { margin-top:1rem; display:flex; overflow:auto }
-  nav button { white-space:nowrap }
-  .metricas div:first-child { grid-column:1/-1 }
-  header strong { width:100% }
   .filtros label { width:100% }
 }
+
+#panel {
+  --azul:#07549b;
+  --linea:#d0ddeb;
+  --panel:white;
+  --degradado:linear-gradient(105deg,#062a53,#075598 60%,#177ab7);
+  color-scheme:light;
+  background:linear-gradient(145deg,#f2f7fb,#e8f0fb);
+  color:#112b49;
+  min-height:100svh;
+}
+#panel button,#panel input,#panel select {
+  border-radius:8px;
+  background:white;
+  color:#193957;
+}
+#panel button:hover { background:#e8f4ff; border-color:#84b8e0 }
+#panel label { color:#294763 }
+#panel header {
+  padding:10px max(5%,calc((100% - 1400px)/2));
+  background:var(--degradado);
+  color:white;
+  box-shadow:0 3px 12px #12385a26;
+}
+header .marca { width:120px; margin-right:auto }
+#identidad { font-size:.9rem; margin-right:10px }
+#panel header button { color:white; background:#ffffff12; border-color:#ffffff61 }
+#panel header button:hover { background:#ffffff30 }
+main { width:min(90%,1400px); margin:auto; padding:28px 0 5rem }
+nav,.metricas button,.graficos section,.tabla,.grafico,.filtros {
+  border:1px solid #d4dfec;
+  border-radius:13px;
+  background:white;
+  box-shadow:0 3px 8px #193e6209;
+}
+nav { display:flex; padding:5px; gap:4px; margin-bottom:24px }
+nav button { flex:1; display:flex; justify-content:center; gap:9px; align-items:center; border-color:transparent }
+#panel nav button[aria-current],#panel .primario,#panel .filtros button:not([type=button]) {
+  background:var(--degradado);
+  color:white;
+  border-color:transparent;
+}
+#subnav:not(:empty) { display:flex; flex-wrap:wrap; gap:6px; margin:-10px 0 16px }
+#panel #subnav button[aria-current] { background:#d9ecff; border-color:#609dd6; color:#063f78 }
+#panel svg { width:19px; height:19px; stroke:currentColor; stroke-width:1.7; fill:none; stroke-linejoin:round; stroke-linecap:round }
+.banda { background:var(--degradado); color:white; padding:22px 26px; border-radius:11px; box-shadow:0 5px 12px #09366320; margin-bottom:21px }
+#panel h1,#panel h2 { font:650 1.45rem/1.3 system-ui; margin:0; letter-spacing:-.02em }
+#fecha:not(:empty) { margin-top:6px; color:#d5eaff; font-size:.93rem }
+.metricas { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px }
+#panel .metricas button { display:grid; grid-template-columns:1fr auto; text-align:left; gap:22px 4px; padding:22px; border-radius:13px; font-weight:500 }
+.metricas svg { color:#1264a2 }
+.metricas strong { grid-column:1/-1; font-size:clamp(1.35rem,2vw,2rem); line-height:1.2; letter-spacing:-.04em; overflow-wrap:anywhere }
+.graficos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-top:20px }
+.graficos section,.grafico,.filtros { padding:22px }
+#panel h2 { font-size:1.12rem }
+.graficos section > p { color:#56718b; margin:5px 0 20px; font-size:.92rem }
+.distribucion { display:flex; flex-wrap:wrap; gap:8%; align-items:center; justify-content:center }
+.anillo { width:min(44%,180px); aspect-ratio:1; background:#e1edfa; border-radius:50%; display:grid; place-items:center }
+.anillo::after { content:""; width:62%; aspect-ratio:1; background:white; border-radius:50% }
+.distribucion p { border-left:4px solid; padding-left:12px; margin:15px 0; font-size:.88rem }
+.distribucion strong { display:block; font-size:1.05rem }
+.graficos label { grid-template-columns:1fr auto; margin-top:10px }
+progress { grid-column:1/-1; height:13px }
+th,td { border-color:#dce7f1 }
+th { background:#f4f8fd; letter-spacing:.06em }
+tbody tr:hover { background:#f3f9ff }
+.filtros label { flex:1 1 155px }
+@media(max-width:1000px) {
+  nav { display:grid; grid-template-columns:repeat(3,1fr) }
+  .metricas { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .graficos { grid-template-columns:1fr }
+}
+@media(max-width:620px) {
+  main { width:94%; padding-top:14px }
+  #panel header { padding:10px 3%; gap:6px }
+  #identidad { order:4; width:100%; font-size:.78rem }
+  header .marca { width:95px }
+  nav { grid-template-columns:repeat(2,1fr); margin-bottom:16px }
+  nav button,#panel header button { font-size:.82rem; padding:.6rem }
+  .metricas,.graficos { gap:10px }
+  #panel .metricas button { padding:12px; font-size:.84rem; gap:12px 2px }
+  .metricas strong { font-size:1.17rem }
+  .banda,.graficos section { padding:16px }
+  .anillo { width:38% }
+  .distribucion { gap:4% }
+}
+header .marca { background:#f5faff; padding:4px 10px; border-radius:8px; filter:none }
+#panel:not([hidden]) ~ dialog {
+  color-scheme:light;
+  --linea:#c6d8ea;
+  background:#f6faff;
+  color:#112b49;
+}
+#panel:not([hidden]) ~ dialog :is(input,select,button[type=button]) { background:white; color:#153858 }
+#panel:not([hidden]) ~ dialog label { color:#294763 }
+#panel:not([hidden]) ~ dialog h2 { font:650 1.4rem system-ui }
+#panel:not([hidden]) ~ dialog [role=alert] { color:#942644 }
+#panel:not([hidden]) ~ dialog button:not([type=button]) { background:#07549b; color:white }
