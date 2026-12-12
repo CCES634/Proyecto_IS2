@@ -20,15 +20,17 @@ form button:not([type=button]),.primario { background:var(--cobre); border-color
 form button:not([type=button]):hover,.primario:hover { background:#ffb583 }
 small,th { text-transform:uppercase; font: bold .76rem/1.5 monospace; letter-spacing:.12em; color:var(--cobre) }
 small { display:block; margin-bottom:.7rem }
-h1,h2,.marca { font-family:Impact,'Arial Narrow',sans-serif; letter-spacing:-.035em; line-height:1.04 }
+h1,h2 { font-family:Impact,'Arial Narrow',sans-serif; letter-spacing:-.035em; line-height:1.04 }
 h1 { font-size:clamp(2.4rem,4vw,4rem); margin:1.7rem 0 }
 h2 { font-size:2.1rem; margin-bottom:1.6rem }
 h3 { margin:1.8rem 0 1rem }
-.marca { font-size:1.32rem; font-weight:900; white-space:nowrap }
-i,em,h1 span,[role=alert] { color:var(--cobre) }
+.marca { display:block; width:min(100%,16rem); height:auto; filter:drop-shadow(0 2px 5px #0009) }
+aside .marca { width:12rem; margin:auto }
+.foto .marca { width:clamp(10rem,20vw,18rem) }
+h1 span,[role=alert] { color:var(--cobre) }
 #acceso { min-height:100svh; display:grid; grid-template-columns:56% 44% }
 .foto { padding:6vw; background:linear-gradient(#100f0ddd,transparent 67%),url(taller.png) center/cover }
-.foto h1 { font-size:clamp(3rem,7vw,8rem); text-transform:uppercase; font-style:italic; margin-top:8vh; text-shadow:0 4px 20px #0008 }
+.foto h1 { font-size:clamp(3rem,7vw,8rem); text-transform:uppercase; font-style:italic; margin-top:4vh; text-shadow:0 4px 20px #0008 }
 .entrada { display:grid; place-items:center; padding:2rem }
 #login { width:min(100%,24rem) }
 label { display:grid; gap:.45rem; color:#dfdbd2; font-size:.93rem; min-width:0 }
@@ -66,6 +68,7 @@ dialog::backdrop { background:#000b }
   .foto { min-height:36svh; background-position:center 58% }
   .foto h1 { margin:2rem 0 0; font-size:2.8rem }
   aside { padding:1rem }
+  aside .marca { width:9rem }
   nav { margin-top:1rem; display:flex; overflow:auto }
   nav button { white-space:nowrap }
   .metricas div:first-child { grid-column:1/-1 }
