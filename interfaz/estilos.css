@@ -1,24 +1,24 @@
 :root {
   color-scheme:dark;
-  --tinta:#f6f1e7;
-  --cobre:#ff9352;
-  --linea:#42423e;
-  --panel:#222321;
-  background:#161715;
+  --tinta:#f3f8ff;
+  --azul:#69baff;
+  --linea:#395777;
+  --panel:#10243b;
+  background:#0b1728;
   color:var(--tinta);
   font:15px/1.5 system-ui,sans-serif;
 }
 * { box-sizing:border-box }
 [hidden] { display:none!important }
 body,h1,h2,h3,p { margin:0 }
-button,input,select { color:inherit; border:1px solid var(--linea); background:#191a18; padding:.72rem .9rem; border-radius:5px; font:inherit; min-width:0; max-width:100% }
+button,input,select { color:inherit; border:1px solid var(--linea); background:#102139; padding:.72rem .9rem; border-radius:5px; font:inherit; min-width:0; max-width:100% }
 button { cursor:pointer; font-weight:600; font-size:.93rem }
-button:hover,button[aria-current] { color:var(--cobre); border-color:var(--cobre) }
+button:hover,button[aria-current] { color:var(--azul); border-color:var(--azul) }
 button:disabled { opacity:.5; cursor:wait }
-:focus-visible { outline:2px solid var(--cobre); outline-offset:3px }
-form button:not([type=button]),.primario { background:var(--cobre); border-color:transparent; color:#23180f }
-form button:not([type=button]):hover,.primario:hover { background:#ffb583 }
-small,th { text-transform:uppercase; font: bold .76rem/1.5 monospace; letter-spacing:.12em; color:var(--cobre) }
+:focus-visible { outline:2px solid var(--azul); outline-offset:3px }
+form button:not([type=button]),.primario { background:var(--azul); border-color:transparent; color:#04162b }
+form button:not([type=button]):hover,.primario:hover { background:#9cd6ff }
+small,th { text-transform:uppercase; font: bold .76rem/1.5 monospace; letter-spacing:.12em; color:var(--azul) }
 small { display:block; margin-bottom:.7rem }
 h1,h2 { font-family:Impact,'Arial Narrow',sans-serif; letter-spacing:-.035em; line-height:1.04 }
 h1 { font-size:clamp(2.4rem,4vw,4rem); margin:1.7rem 0 }
@@ -27,42 +27,42 @@ h3 { margin:1.8rem 0 1rem }
 .marca { display:block; width:min(100%,16rem); height:auto; filter:drop-shadow(0 2px 5px #0009) }
 aside .marca { width:12rem; margin:auto }
 .foto .marca { width:clamp(10rem,20vw,18rem) }
-h1 span,[role=alert] { color:var(--cobre) }
+h1 span,[role=alert] { color:var(--azul) }
 #acceso { min-height:100svh; display:grid; grid-template-columns:56% 44% }
-.foto { padding:6vw; background:linear-gradient(#100f0ddd,transparent 67%),url(taller.png) center/cover }
+.foto { padding:6vw; background:linear-gradient(135deg,#020c1bea, #03163188 52%, #03122724),url(taller.png) center/cover }
 .foto h1 { font-size:clamp(3rem,7vw,8rem); text-transform:uppercase; font-style:italic; margin-top:4vh; text-shadow:0 4px 20px #0008 }
 .entrada { display:grid; place-items:center; padding:2rem }
 #login { width:min(100%,24rem) }
-label { display:grid; gap:.45rem; color:#dfdbd2; font-size:.93rem; min-width:0 }
-input,select { width:100%; background:#10110f; font-size:1rem }
+label { display:grid; gap:.45rem; color:#dae7f8; font-size:.93rem; min-width:0 }
+input,select { width:100%; background:#061120; font-size:1rem }
 #login label { margin-bottom:1.3rem }
 #login button { width:100%; padding:1rem }
-.texto { border:0; background:none; color:#ddd3c5 }
+.texto { border:0; background:none; color:#bfdbf7 }
 #panel { display:grid; grid-template-columns:16rem minmax(0,1fr); min-height:100svh }
-aside { padding:2rem 1rem; background:#10110f; border-right:1px solid var(--linea) }
+aside { padding:2rem 1rem; background:#061120; border-right:1px solid var(--linea) }
 nav { display:grid; gap:.3rem; margin-top:2rem }
-nav button { background:none; border:1px solid transparent; text-align:left; color:#c2bfb7 }
-nav button[aria-current] { background:#30231b; border-color:transparent; border-left:3px solid var(--cobre) }
+nav button { background:none; border:1px solid transparent; text-align:left; color:#c0cfe2 }
+nav button[aria-current] { background:#103458; border-color:transparent; border-left:3px solid var(--azul) }
 header,.acciones,.filtros { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem }
 header { padding:1rem 4%; border-bottom:1px solid var(--linea) }
 header strong { margin-right:auto }
 article { padding:0 4% 5rem }
 .metricas,.campos { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:1rem }
-.metricas div,.grafico { background:var(--panel); padding:1.4rem; border-radius:7px; border:1px solid #343532 }
+.metricas div,.grafico { background:var(--panel); padding:1.4rem; border-radius:7px; border:1px solid #233d58 }
 .metricas strong { display:block; font-size:clamp(1.55rem,2.25vw,2.7rem); letter-spacing:-.05em; overflow-wrap:anywhere }
-.metricas div:first-child { grid-column:span 2; background:#f69759; color:#24170e }
+.metricas div:first-child { grid-column:span 2; background:#07549b; color:#ffffff }
 .grafico label { margin:.7rem 0 }
-progress { width:100%; accent-color:var(--cobre) }
+progress { width:100%; accent-color:var(--azul) }
 .tabla { overflow:auto; margin:1.3rem 0; background:var(--panel); border-radius:6px }
 table { border-collapse:collapse; text-align:left; width:100% }
-th,td { padding:.9rem; border-bottom:1px solid #373834 }
+th,td { padding:.9rem; border-bottom:1px solid #253e58 }
 td button { padding:.4rem .65rem; margin:2px }
 tr:hover { background:#ffffff05 }
 .filtros,.acciones { margin:1.2rem 0; align-items:end }
 dialog { width:min(93vw,40rem); padding:2rem; color:inherit; background:var(--panel); border:1px solid var(--linea); border-radius:10px }
 dialog::backdrop { background:#000b }
 [role=alert] { margin-top:1rem }
-#aviso:not(:empty) { position:fixed; right:1rem; bottom:1rem; max-width:min(90vw,30rem); background:#36271d; color:#ffe4c8; padding:1rem; border-left:4px solid var(--cobre); box-shadow:0 4px 22px #0006 }
+#aviso:not(:empty) { position:fixed; right:1rem; bottom:1rem; max-width:min(90vw,30rem); background:#10345a; color:#e0efff; padding:1rem; border-left:4px solid var(--azul); box-shadow:0 4px 22px #0006 }
 @media(max-width:850px) {
   #panel,#acceso { display:block }
   .foto { min-height:36svh; background-position:center 58% }
