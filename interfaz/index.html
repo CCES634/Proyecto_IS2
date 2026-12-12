@@ -1,18 +1,37 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MotoPartes Andina · Inventario</title>
-  <link rel="stylesheet" href="estilos.css"><script src="panel.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MotoPartes Andina · Inventario</title>
+<link rel="stylesheet" href="estilos.css">
+<script defer src="panel.js"></script>
 </head>
 <body>
-<header><b class="marca"><i aria-hidden="true">///</i> MotoPartes <em>Andina</em></b><span id="identidad">Gestión de inventario</span></header>
-<main>
-  <section id="acceso">
-    <div class="portada"><span class="placa">MotoPartes Andina</span><h1>Control de<br><em>inventario.</em></h1><div class="rueda" aria-hidden="true"></div></div>
-    <form id="login"><h2>Acceso al taller</h2><label>Correo electrónico<input name="correo" type="email" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label><button>Iniciar sesión →</button></form>
-  </section>
-  <section id="panel" hidden><nav aria-label="Secciones"></nav><article><h1 id="titulo"></h1><div id="contenido"></div></article></section>
-  <p id="aviso" role="status" aria-live="polite"></p>
-</main>
+<section id="acceso">
+  <div class="foto"><div class="marca"><i>///</i> MotoPartes <em>Andina</em></div>
+    <h1>Control de<br>inventario<span>.</span></h1>
+  </div>
+  <div class="entrada">
+    <form id="login">
+      <small>Portal del equipo</small>
+      <h2>Iniciar sesión</h2>
+      <label>Correo electrónico<input type="email" name="correo" autocomplete="username" required placeholder="nombre@empresa.com"></label>
+      <label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>
+      <button>Ingresar →</button>
+      <button type="button" class="texto" id="recuperar">Olvidé mi contraseña</button>
+    </form>
+  </div>
+</section>
+<section id="panel" hidden>
+  <aside><div class="marca"><i>///</i> MotoPartes <em>Andina</em></div><nav aria-label="Principal"></nav></aside>
+  <main>
+    <header><strong id="identidad"></strong><button id="clave">Contraseña</button><button id="salir">Salir</button></header>
+    <article><h1 id="titulo"></h1><div id="contenido"></div></article>
+  </main>
+</section>
+<p id="aviso" role="status"></p>
+<dialog><form id="editor"><h2></h2><div class="campos"></div><p role="alert"></p>
+<div class="acciones"><button>Guardar</button><button type="button" id="cancelar">Cancelar</button></div>
+</form></dialog>
 </body></html>
