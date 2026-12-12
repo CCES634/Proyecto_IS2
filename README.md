@@ -10,7 +10,7 @@ microservicios, contenerizada con Docker y orquestada con Kubernetes.
 ## Arquitectura
 
 ```
-                 Cliente (Swagger UI / Postman / Locust / futura interfaz web)
+                 Cliente (Swagger UI / Postman / Locust / interfaz web :8080)
                                         │
                                         ▼
                          ┌─────────────────────────────┐
@@ -71,11 +71,18 @@ PrimeraEntrega/  SegundaEntrega/  TerceraEntrega/   Documentos y bitácoras de I
 
 ### Opción 1 — Docker Compose (desarrollo local)
 
+Con Docker y el complemento Compose instalados en Ubuntu, abre una terminal en la raíz del proyecto descargado. Conserva el directorio de la interfaz junto a los servicios, MySQL y el archivo de Compose.
+
 ```bash
-docker compose up --build
-# Gateway: http://localhost:8000
-python pruebas/flujo_demo.py          # recorre el flujo completo y verifica cada paso
+docker compose up -d --build
+docker compose ps
 ```
+
+Abre [MotoPartes Andina](http://127.0.0.1:8080) en ese equipo. En una instalación nueva usa la cuenta de demostración `admin@motopartes.com` y la contraseña `Admin12345`. La recuperación muestra un código local en modo demo. Los puertos 8080 y 8000 se publican en la interfaz de red local de bucle invertido.
+
+Nginx sirve los archivos de `interfaz/` y dirige las peticiones de API al Gateway. Los datos se guardan en el volumen de MySQL de cada equipo. Para detener el entorno conservando los datos, ejecuta `docker compose down`. Para investigar un fallo consulta `docker compose logs --tail=80`.
+
+La prueba opcional `python pruebas/flujo_demo.py` requiere Python con requests y crea datos de ejemplo.
 
 ### Opción 2 — Kubernetes (minikube)
 
