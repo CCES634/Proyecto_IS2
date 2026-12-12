@@ -6,9 +6,13 @@ let sesion, seccion, pagina, filtros, revision = 0;
 const formatos = new Intl.NumberFormat("es-CO", {style:"currency", currency:"COP", maximumFractionDigits:0});
 const vistas = {
   "Catálogo": ["catalogo/productos", {codigo_sku:"SKU", nombre:"Repuesto", categoria:"Categoría", precio_venta:"Precio de venta", compatibilidad:"Compatibilidad"}],
-  "Existencias": ["inventario/existencias", {producto_id:"ID producto", bodega:"Bodega", cantidad:"Unidades", costo_promedio:"Costo promedio"}],
-  "Kardex": ["inventario/kardex", {codigo:"Movimiento", tipo:"Tipo", producto_id:"ID producto", cantidad:"Unidades", saldo_resultante:"Saldo", usuario_correo:"Responsable"}],
-  "Compras": ["compras/ordenes", {codigo:"Orden", proveedor_id:"ID proveedor", estado:"Estado", total:"Total"}],
+  "Existencias": ["reportes/existencias", {codigo_sku:"SKU", nombre:"Producto", stock_total:"Unidades", desglose_bodegas:"Por bodega"}],
+  "Kardex": ["inventario/kardex", {fecha:"Fecha", codigo:"Movimiento", tipo:"Tipo", producto_id:"ID producto", bodega_id:"Bodega", cantidad:"Unidades", saldo_resultante:"Saldo", usuario_correo:"Responsable"}],
+  "Compras": ["compras/ordenes", {codigo:"Orden", proveedor:"Proveedor", estado:"Estado", total:"Total"}],
+  "Categorías": ["catalogo/categorias",{id:"ID",nombre:"Categoría",padre_id:"Superior"}],
+  "Modelos": ["catalogo/modelos",{marca:"Marca",modelo:"Modelo",cilindraje:"Cilindraje"}],
+  "Bodegas": ["inventario/bodegas",{codigo:"Código",nombre:"Bodega",direccion:"Dirección",activa:"Activa"}],
+  "Proveedores": ["compras/proveedores",{nit:"NIT",razon_social:"Proveedor",contacto:"Contacto",telefono:"Teléfono",correo:"Correo"}],
   "Alertas": ["reportes/alertas/stock-bajo", {codigo_sku:"SKU", nombre:"Repuesto", stock_total:"Existencias", stock_minimo:"Mínimo", estado_alerta:"Estado"}]
 };
 function elemento(tag, texto) {
@@ -31,6 +35,7 @@ function campo(form, etiqueta, nombre, tipo="text", obligatorio=false) {
   return input;
 }
 function salir() {
+  if ($("dialog").open) $("dialog").close();
   ++revision;
   sesion = null;
   $("#panel").hidden = true;
@@ -50,7 +55,7 @@ async function api(ruta, metodo="GET", cuerpo) {
       salir();
       aviso.textContent = "La sesión venció. Ingresa de nuevo.";
     }
-    throw Error(datos?.mensaje || datos?.message || "Verifica la conexión con el Gateway (HTTP " + respuesta.status + ").");
+    throw Error(datos?.errors ? JSON.stringify(datos.errors) : datos?.mensaje || datos?.message || "Verifica la conexión con el Gateway (HTTP " + respuesta.status + ").");
   }
   return datos;
 }
@@ -74,31 +79,33 @@ function abrir(nombre) {
   filtros = {};
   const nav = $("nav");
   nav.replaceChildren();
-  for (const opcion of ["Resumen", ...Object.keys(vistas)]) {
+  for (const opcion of ["Resumen", ...Object.keys(vistas),"Reportes", ...(admin() ? ["Usuarios"] : [])]) {
     const b = boton(opcion, () => abrir(opcion));
     if (opcion === nombre) b.setAttribute("aria-current","page");
     nav.append(b);
   }
-  nav.append(boton("Cerrar sesión", async () => {
+  $("#salir").onclick = async () => {
     try { await api("auth/logout","POST"); salir(); aviso.textContent = "Sesión cerrada."; }
     catch (error) { aviso.textContent = error.message; }
-  }));
+  };
   cargar();
 }
-function tabla(filas, columnas) {
+function tabla(filas, columnas, acciones) {
   if (!filas.length) return elemento("p","No se encontraron registros.");
   const marco = elemento("div"), t = elemento("table");
   marco.className = "tabla";
   const cabecera = t.createTHead().insertRow();
   Object.values(columnas).forEach(etiqueta => cabecera.append(elemento("th",etiqueta)));
+  if (acciones) cabecera.append(elemento("th","Acciones"));
   const cuerpo = t.createTBody();
   for (const fila of filas) {
     const tr = cuerpo.insertRow();
     for (const clave of Object.keys(columnas)) {
       const valor = fila[clave];
-      const moneda = ["precio_venta","costo_promedio","total"].includes(clave);
-      tr.insertCell().textContent = valor == null ? "—" : moneda ? formatos.format(valor) : Array.isArray(valor) ? valor.join(", ") : valor;
+      const moneda = ["precio_venta","precio_costo","valor","costo_promedio","total"].includes(clave);
+      tr.insertCell().textContent = typeof valor === "boolean" ? (valor ? "Sí" : "No") : valor == null ? "—" : moneda ? formatos.format(valor) : Array.isArray(valor) ? valor.map(v => typeof v === "object" ? v.nombre + ": " + v.cantidad : v).join(", ") : valor;
     }
+    if (acciones) tr.insertCell().append(...acciones(fila));
   }
   marco.append(t);
   return marco;
@@ -109,14 +116,26 @@ function buscador() {
   for (const [clave,etiqueta] of [["q","Nombre o SKU"],["compatible","Modelo de moto"]]) {
     campo(form,etiqueta,clave).value = filtros[clave] || "";
   }
-  form.append(elemento("button","Buscar"));
+  for (const [clave,titulo,ruta] of [["categoria_id","Categoría","catalogo/categorias"],["proveedor_id","Proveedor","compras/proveedores"]]) {
+    const label = elemento("label",titulo);
+    const select = elemento("select");
+    select.name = clave;
+    select.add(new Option("Todos",""));
+    label.append(select);
+    form.append(label);
+    opciones(ruta).then(items => {
+      for (const item of items) select.add(new Option(item.nombre || item.razon_social,item.id));
+      select.value = filtros[clave] || "";
+    }).catch(() => { select.disabled = true; });
+  }
+  form.append(elemento("button","Buscar"),boton("Limpiar",()=>abrir("Catálogo")));
   form.onsubmit = e => {
     e.preventDefault();
     filtros = Object.fromEntries([...new FormData(form)].filter(([,v]) => v.trim()));
     pagina = 1;
     cargar();
   };
-  if (sesion.usuario.rol === "ADMIN") form.append(boton("Nuevo repuesto", nuevoProducto));
+
   return form;
 }
 async function cargar() {
@@ -125,23 +144,28 @@ async function cargar() {
   contenido.replaceChildren();
   aviso.textContent = "Consultando…";
   try {
-    if (seccion === "Resumen") {
+    if (seccion === "Reportes") {
+      await reportes(actual);
+      if (actual !== revision) return;
+    } else if (seccion === "Resumen") {
       const datos = await api("reportes/dashboard");
       if (actual !== revision) return;
       const cards = elemento("div");
       cards.className = "metricas";
-      for (const [titulo,valor] of [["Valor del inventario",formatos.format(datos.valor_total_inventario)],["Productos en alerta",datos.productos_en_alerta],["Quiebres de stock",datos.quiebres_de_stock]]) {
+      for (const [titulo,valor] of [["Valor del inventario",formatos.format(datos.valor_total_inventario)],["Unidades",datos.unidades_en_stock],["Productos en alerta",datos.productos_en_alerta],["Quiebres de stock",datos.quiebres_de_stock]]) {
         const card = elemento("div",titulo);
         card.append(elemento("strong",valor));
         cards.append(card);
       }
-      contenido.append(cards);
+      contenido.append(cards, grafico("Valor por bodega",datos.valor_por_bodega), elemento("h3","Mayor rotación · 30 días"), tabla(datos.top_mayor_rotacion,rotacion));
     } else {
       if (seccion === "Catálogo") contenido.append(buscador());
-      const [ruta,columnas] = vistas[seccion];
-      const datos = await api(ruta + "?" + new URLSearchParams({...filtros,page:pagina,limit:20}));
+      const [ruta,columnas] = recurso();
+      barra();
+      const resultado = await api(listaSimple(ruta) ? ruta : ruta + "?" + new URLSearchParams({...filtros,page:pagina,limit:20}));
+      const datos = Array.isArray(resultado) ? {data:resultado,total_paginas:1} : resultado;
       if (actual !== revision) return;
-      contenido.append(tabla(datos.data,columnas));
+      contenido.append(tabla(datos.data,columnas, accionesFila()));
       const pie = elemento("div");
       pie.className = "acciones";
       if (pagina > 1) pie.append(boton("← Anterior", () => { pagina--; cargar(); }));
@@ -157,44 +181,266 @@ async function cargar() {
     }
   }
 }
-async function nuevoProducto() {
-  const actual = ++revision;
-  try {
-    const categorias = await api("catalogo/categorias");
-    if (actual !== revision) return;
-    $("#titulo").textContent = "Nuevo repuesto";
-    const form = elemento("form"), campos = elemento("div");
-    campos.className = "campos";
-    campo(campos,"SKU","codigo_sku","text",true).pattern = "[A-Z0-9][A-Z0-9\\-]{2,29}";
-    campo(campos,"Nombre","nombre","text",true).minLength = 3;
-    const label = elemento("label","Categoría"), select = elemento("select");
-    select.name = "categoria_id";
-    select.required = true;
-    categorias.forEach(c => select.add(new Option(c.nombre,c.id)));
-    label.append(select);
-    campos.append(label);
-    for (const [clave,titulo] of [["precio_costo","Costo (COP)"],["precio_venta","Precio de venta (COP)"]]) {
-      Object.assign(campo(campos,titulo,clave,"number",true), {min:0,step:"0.01"});
+
+
+const admin = () => sesion?.usuario.rol === "ADMIN";
+const recurso = () => vistas[seccion] || ["usuarios/",{nombre:"Nombre",correo:"Correo",rol:"Rol",activo:"Activo"}];
+const listaSimple = ruta => ["inventario/bodegas","catalogo/categorias","catalogo/modelos"].includes(ruta);
+const rotacion = {codigo_sku:"SKU",nombre:"Producto",unidades_salida:"Salidas",stock_actual:"Saldo"};
+const dialogo = $("dialog");
+const editor = $("#editor");
+const campos = $(".campos");
+const errorForm = $("#editor [role=alert]");
+const guardar = $("#editor button");
+$("#cancelar").onclick = () => dialogo.close();
+
+function grafico(titulo, valores) {
+  const bloque = elemento("div");
+  bloque.className = "grafico";
+  bloque.append(elemento("strong",titulo));
+  for (const [nombre,valor] of Object.entries(valores)) {
+    const label = elemento("label",nombre + " · " + formatos.format(valor));
+    const barra = elemento("progress");
+    barra.max = Math.max(1,...Object.values(valores));
+    barra.value = valor;
+    label.append(barra);
+    bloque.append(label);
+  }
+  return bloque;
+}
+async function reportes(actual) {
+  const [valor,ventas] = await Promise.all([api("reportes/valorizacion"),api("reportes/rotacion")]);
+  if (actual !== revision) return;
+  contenido.append(grafico("Valor por categoría · " + formatos.format(valor.valor_total),valor.por_categoria));
+  for (const tipo of ["mayor","menor"]) {
+    contenido.append(elemento("h3",tipo.toUpperCase() + " rotación · 30 días"),tabla(ventas[tipo+"_rotacion"],rotacion));
+  }
+  contenido.append(elemento("h3","Valorización por producto (COP)"),tabla(valor.productos,{codigo_sku:"SKU",nombre:"Producto",stock_total:"Unidades",precio_costo:"Costo",valor:"Valor"}));
+}
+async function opciones(ruta) {
+  const lista = await api(listaSimple(ruta) ? ruta : ruta+"?limit=500");
+  if (Array.isArray(lista)) return lista;
+  for (let i=2; i<=lista.total_paginas; i++) {
+    lista.data.push(...(await api(ruta+"?limit=500&page="+i)).data);
+  }
+  return lista.data;
+}
+function elegir(nombre,titulo,items,valor,opcional=false) {
+  const label = elemento("label",titulo);
+  const select = elemento("select");
+  select.name = nombre;
+  select.required = !opcional;
+  if (opcional) select.add(new Option("Sin asignar",""));
+  for (const item of items) {
+    const texto = typeof item === "string" ? item : item.razon_social || item.nombre || item.marca+" "+item.modelo;
+    const id = item.id ?? item;
+    select.add(new Option(texto,id,false,String(id) === String(valor)));
+  }
+  label.append(select);
+  campos.append(label);
+  return select;
+}
+function entrada(nombre,titulo,valor="",tipo="text",obligatorio=true) {
+  const input = campo(campos,titulo,nombre,tipo,obligatorio);
+  input.value = valor ?? "";
+  if (tipo === "number") input.min = 0;
+  if (tipo === "password") input.minLength = 8;
+  return input;
+}
+function leer() {
+  const datos = {};
+  for (const input of campos.querySelectorAll("input,select")) {
+    const {name,value} = input;
+    if (input.multiple) datos[name] = Array.from(input.selectedOptions,o => Number(o.value));
+    else if (value === "") datos[name] = null;
+    else if (input.type === "number" || name.endsWith("_id")) datos[name] = Number(value);
+    else if (name === "activa" || name === "activo") datos[name] = value === "Sí";
+    else datos[name] = value;
+  }
+  return datos;
+}
+let versionForm = 0;
+function formulario(titulo, construir, enviar, accion="Guardar") {
+  aviso.textContent = "";
+  const version = ++versionForm;
+  $("#editor h2").textContent = titulo;
+  errorForm.textContent = "";
+  campos.replaceChildren();
+  guardar.textContent = accion;
+  guardar.disabled = true;
+  if (!dialogo.open) dialogo.showModal();
+  Promise.resolve().then(construir).then(() => {
+    if (version === versionForm) guardar.disabled = false;
+  }).catch(error => { errorForm.textContent = error.message; });
+  editor.onsubmit = async e => {
+    e.preventDefault();
+    if (guardar.disabled) return;
+    guardar.disabled = true;
+    $("#cancelar").disabled = true;
+    dialogo.oncancel = event => event.preventDefault();
+    try {
+      const resultado = await enviar(leer());
+      if (version !== versionForm) return;
+      dialogo.close();
+      if (sesion) await cargar();
+      if (!aviso.textContent || !sesion) aviso.textContent = resultado?.mensaje || "Operación completada.";
+    } catch (error) {
+      errorForm.textContent = error.message;
+    } finally {
+      $("#cancelar").disabled = false;
+      dialogo.oncancel = null;
+      if (version === versionForm) guardar.disabled = false;
     }
-    const acciones = elemento("div"), guardar = elemento("button","Guardar repuesto");
-    acciones.className = "acciones";
-    acciones.append(guardar,boton("Volver al catálogo",() => abrir("Catálogo")));
-    form.append(campos,acciones);
-    contenido.replaceChildren(form);
-    aviso.textContent = "";
-    form.onsubmit = async e => {
-      e.preventDefault();
-      const datos = Object.fromEntries(new FormData(form));
-      for (const clave of ["categoria_id","precio_venta","precio_costo"]) datos[clave] = Number(datos[clave]);
-      if (datos.precio_venta < datos.precio_costo) { aviso.textContent = "El precio de venta debe cubrir el costo."; return; }
-      guardar.disabled = true;
-      try {
-        await api("catalogo/productos","POST",datos);
-        if (actual === revision) {
-          filtros = {q:datos.codigo_sku}; pagina = 1; await cargar();
-        }
-      } catch (error) { if (actual === revision) aviso.textContent = error.message; }
-      finally { guardar.disabled = false; }
-    };
-  } catch (error) { if (actual === revision) aviso.textContent = error.message; }
+  };
+}
+function confirmar(titulo,ruta,metodo="DELETE",datos) {
+  formulario(titulo,() => {},() => api(ruta,metodo,datos),"Confirmar");
+}
+$("#clave").onclick = () => formulario("Cambiar contraseña",() => {
+  entrada("password_actual","Contraseña actual","","password").minLength = 1;
+  entrada("password_nueva","Nueva contraseña (mínimo 8)","","password");
+}, datos => api("auth/password","PUT",datos));
+$("#recuperar").onclick = () => formulario("Recuperar acceso",() => {
+  entrada("correo","Correo registrado","","email");
+},async datos => {
+  const res = await api("auth/recuperar","POST",datos);
+  formulario("Restablecer contraseña",() => {
+    entrada("token",res.token_demo ? "Código de demostración" : "Código de recuperación",res.token_demo);
+    entrada("password_nueva","Nueva contraseña (mínimo 8)","","password");
+  }, body => api("auth/restablecer","POST",body));
+},"Continuar");
+
+const nombres = {"Catálogo":"repuesto","Categorías":"categoría","Modelos":"modelo","Bodegas":"bodega","Usuarios":"usuario","Proveedores":"proveedor"};
+function editar(fila={}) {
+  const tipo = seccion;
+  const ruta = recurso()[0].replace(/\/$/,"");
+  const editarId = fila.id;
+  formulario((editarId ? "Editar " : "Registrar ")+nombres[tipo],async () => {
+    if (tipo === "Catálogo") {
+      const [categorias,proveedores,modelos] = await Promise.all(["catalogo/categorias","compras/proveedores","catalogo/modelos"].map(opciones));
+      entrada("codigo_sku","SKU",fila.codigo_sku).pattern = "[A-Z0-9][A-Z0-9\\-]{2,29}";
+      entrada("nombre","Nombre",fila.nombre).minLength = 3;
+      entrada("descripcion","Descripción",fila.descripcion,"text",false);
+      elegir("categoria_id","Categoría",categorias,fila.categoria_id);
+      elegir("proveedor_id","Proveedor",proveedores,fila.proveedor_id,true);
+      elegir("unidad_medida","Unidad",["UNIDAD","PAR","KIT","JUEGO","LITRO","GALON","METRO","CAJA"],fila.unidad_medida);
+      entrada("precio_costo","Costo (COP)",fila.precio_costo,"number").step = ".01";
+      entrada("precio_venta","Precio de venta (COP)",fila.precio_venta,"number").step = ".01";
+      const motos = elegir("modelos_ids","Compatibilidad (selección múltiple)",modelos);
+      motos.multiple = true;
+      motos.required = false;
+      for (const option of motos.options) option.selected = !!fila.compatibilidad?.includes(option.text);
+    } else if (tipo === "Proveedores") {
+      if (!editarId) entrada("nit","NIT");
+      entrada("razon_social","Razón social",fila.razon_social);
+      for (const clave of ["contacto","telefono","direccion","correo"]) entrada(clave,clave,fila[clave],clave === "correo" ? "email":"text",false);
+    } else if (tipo === "Usuarios") {
+      entrada("nombre","Nombre",fila.nombre);
+      entrada("correo","Correo",fila.correo,"email");
+      if (!editarId) entrada("password","Contraseña (mínimo 8)","","password");
+      elegir("rol","Rol",["OPERADOR","ADMIN"],fila.rol);
+      if (editarId) elegir("activo","Activo",["Sí","No"],fila.activo?"Sí":"No");
+    } else if (tipo === "Bodegas") {
+      if (!editarId) entrada("codigo","Código");
+      entrada("nombre","Nombre",fila.nombre);
+      entrada("direccion","Dirección",fila.direccion,"text",false);
+      if (editarId) elegir("activa","Activa",["Sí","No"],fila.activa?"Sí":"No");
+    } else if (tipo === "Modelos") {
+      entrada("marca","Marca");
+      entrada("modelo","Modelo");
+      entrada("cilindraje","Cilindraje","","number",false);
+    } else {
+      entrada("nombre","Nombre",fila.nombre);
+      entrada("descripcion","Descripción",fila.descripcion,"text",false);
+      const categorias = await opciones(ruta);
+      elegir("padre_id","Categoría superior",categorias.filter(c=>c.id!==fila.id),fila.padre_id,true);
+    }
+  },datos => {
+    if (datos.precio_venta < datos.precio_costo) throw Error("El precio de venta debe cubrir el costo.");
+    const destino = editarId ? ruta+"/"+editarId : tipo === "Usuarios" ? "usuarios/" : ruta;
+    return api(destino,editarId ? "PUT":"POST",datos);
+  });
+}
+
+function movimiento(tipo) {
+  const compra = tipo === "Orden";
+  const ajuste = tipo === "Ajuste";
+  const traslado = tipo === "Traslado";
+  const cantidad = ajuste ? "cantidad_contada" : "cantidad";
+  formulario(compra ? "Nueva orden de compra" : tipo,async () => {
+    const [productos,bodegas] = await Promise.all(["catalogo/productos","inventario/bodegas"].map(opciones));
+    const activas = bodegas.filter(b => b.activa);
+    if (compra) elegir("proveedor_id","Proveedor",await opciones("compras/proveedores"));
+    if (tipo === "Devolución") elegir("tipo","Procedencia o destino",["CLIENTE","PROVEEDOR"]);
+    elegir(traslado ? "bodega_origen_id":"bodega_id",traslado ? "Origen":"Bodega",activas);
+    if (traslado) elegir("bodega_destino_id","Destino",activas,activas[1]?.id);
+    const producto = elegir("producto_id","Repuesto",productos.map(p=>({...p,nombre:p.codigo_sku+" · "+p.nombre})));
+    entrada(cantidad,ajuste ? "Saldo contado":"Cantidad",1,"number").min = ajuste ? 0 : 1;
+    if (compra || tipo === "Entrada") {
+      const costo = entrada("costo_unitario","Costo unitario",productos[0]?.precio_costo,"number");
+      costo.step = ".01";
+      producto.onchange = () => costo.value = productos[producto.selectedIndex].precio_costo;
+    }
+    const motivo = ajuste || tipo === "Devolución";
+    entrada("observacion",motivo ? "Motivo (mínimo 5 caracteres)" : "Observación","","text",motivo).minLength = motivo ? 5 : 0;
+  },datos => {
+    const {producto_id,costo_unitario,...body} = datos;
+    body.detalles = [{producto_id,costo_unitario,[cantidad]:datos[cantidad]}];
+    delete body[cantidad];
+    if (!body.observacion) delete body.observacion;
+    if (traslado && body.bodega_origen_id === body.bodega_destino_id) throw Error("Selecciona dos bodegas diferentes.");
+    const ruta = compra ? "compras/ordenes" : "inventario/movimientos/"+(tipo === "Devolución" ? "devoluciones" : tipo.toLowerCase()+"s");
+    return api(ruta,"POST",body);
+  },"Registrar");
+}
+function barra() {
+  const acciones = elemento("div");
+  acciones.className = "acciones";
+  if (admin() && nombres[seccion]) acciones.append(boton("Registrar "+nombres[seccion],()=>editar()));
+  if (admin() && seccion === "Compras") acciones.append(boton("Nueva orden",()=>movimiento("Orden")));
+  if (["Kardex","Existencias"].includes(seccion)) {
+    for (const tipo of ["Entrada","Salida","Traslado","Devolución","Ajuste"]) {
+      if (tipo !== "Ajuste" || admin()) acciones.append(boton(tipo,()=>movimiento(tipo)));
+    }
+  }
+  if (acciones.firstChild) {
+    acciones.firstChild.className = "primario";
+    contenido.append(acciones);
+  }
+}
+function recibir(orden) {
+  formulario("Recibir "+orden.codigo,async () => {
+    const productos = await opciones("catalogo/productos");
+    for (const linea of orden.detalles.filter(d=>d.pendiente>0)) {
+      const producto = productos.find(p=>p.id===linea.producto_id);
+      entrada(String(linea.producto_id), (producto?.nombre || "Producto "+linea.producto_id)+" · pendientes "+linea.pendiente,linea.pendiente,"number").max = linea.pendiente;
+    }
+  },datos => {
+    const detalles = Object.entries(datos).filter(([,n])=>n>0).map(([id,cantidad])=>({producto_id:Number(id),cantidad}));
+    if (!detalles.length) throw Error("Indica las unidades recibidas.");
+    return api("compras/ordenes/"+orden.id+"/recepciones","POST",{detalles});
+  },"Confirmar recepción");
+}
+function accionesFila() {
+  if (seccion === "Compras") return orden => {
+    const botones = [];
+    const ruta = "compras/ordenes/"+orden.id+"/estado";
+    if (admin() && orden.estado === "BORRADOR") botones.push(boton("Enviar",()=>confirmar("¿Enviar "+orden.codigo+"?",ruta,"PATCH",{estado:"ENVIADA"})));
+    if (["ENVIADA","RECIBIDA_PARCIAL"].includes(orden.estado)) botones.push(boton("Recibir",()=>recibir(orden)));
+    if (admin() && ["BORRADOR","ENVIADA"].includes(orden.estado)) botones.push(boton("Cancelar orden",()=>confirmar("¿Cancelar "+orden.codigo+"?",ruta,"PATCH",{estado:"CANCELADA"})));
+    return botones;
+  };
+  if (!admin() || !nombres[seccion] || seccion === "Modelos") return null;
+  return fila => {
+    const botones = [boton("Editar",()=>editar(fila))];
+    if (seccion === "Catálogo") botones.push(boton("Mínimo",()=>formulario("Stock mínimo · "+fila.codigo_sku,async ()=>{
+      const stock = await api("inventario/existencias/producto/"+fila.id);
+      entrada("stock_minimo","Mínimo",stock.stock_minimo_configurado,"number");
+    },datos=>api("inventario/umbrales/"+fila.id,"PUT",datos))));
+    if (["Catálogo","Categorías","Proveedores"].includes(seccion)) {
+      const ruta = recurso()[0]+"/"+fila.id;
+      botones.push(boton("Dar de baja",()=>confirmar("¿Dar de baja a "+(fila.nombre || fila.razon_social)+"?",ruta)));
+    }
+    return botones;
+  };
 }
