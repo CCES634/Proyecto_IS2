@@ -18,6 +18,8 @@ def create_app(config=None):
     from .routes import blp
 
     api.register_blueprint(blp)
+    from .alertas_push import interno as eventos
+    api.register_blueprint(eventos)
     registrar_manejo_errores(app)
     registrar_health(app, app.config["SERVICIO"])
 
