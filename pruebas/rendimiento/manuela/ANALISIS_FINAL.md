@@ -1,6 +1,6 @@
 # Resultados finales — Pruebas de Manuela (MP-01 a MP-15) · Entrega 4
 
-Servicios a cargo: **Catálogo, Usuarios y Autenticación, Reportes y Alertas**, más la **interfaz web**.
+Servicios a cargo: **Catálogo, Usuarios y Autenticación, Reportes y Alertas**, y las pruebas E2E sobre la **interfaz web**.
 Criterio de aceptación (RNF06, Entrega 2): **p95 < 2 s y menos de 1 % de errores**.
 
 > **p95:** tiempo dentro del cual responde el 95 % de las peticiones. Es más exigente que el promedio porque no
@@ -22,10 +22,10 @@ Criterio de aceptación (RNF06, Entrega 2): **p95 < 2 s y menos de 1 % de errore
 | MP-09 | Inicio de sesión | Locust | Estrés (rampa a 300) | Quiebre ≈ 88 usuarios · máx. ~23 logins/s |
 | MP-10 | Alertas de stock bajo | Locust | Normal (20) | Cumple · p95 66 ms |
 | MP-11 | Dashboard | Locust | Estrés (rampa a 200) | **Antes:** quiebre ≈ 90 usuarios · **Después:** cumple con 200, p95 9 ms (§2) |
-| MP-12 | Login y opciones por rol | Cypress | E2E | 4 casos verificados |
-| MP-13 | Registro de producto: confirmación y errores | Cypress | E2E | 4 casos verificados |
-| MP-14 | Búsqueda de repuestos por moto y año | Cypress | E2E | 3 casos verificados |
-| MP-15 | Alertas en el dashboard | Cypress | E2E | 2 casos verificados |
+| MP-12 | Login y opciones por rol | Cypress | E2E | 4 casos correctos |
+| MP-13 | Registro de repuesto: confirmación y errores | Cypress | E2E | 4 casos correctos |
+| MP-14 | Búsqueda de repuestos por moto y categoría | Cypress | E2E | 3 casos correctos |
+| MP-15 | Alertas en el panel de inventario | Cypress | E2E | 2 casos correctos |
 
 MP-01 a MP-11: detalle en [`resultados/RESUMEN.md`](resultados/RESUMEN.md) (Entrega 3) y [`entrega4/`](entrega4/).
 MP-12 a MP-15: código en [`pruebas/e2e/`](../../e2e/).
@@ -90,15 +90,15 @@ el mismo segundo es un caso extremo; con carga normal (MP-07) el login responde 
 
 ## 4. Pruebas E2E de la interfaz (MP-12 a MP-15)
 
-La interfaz web (servida por el Gateway en `/`) se probó de extremo a extremo con los escenarios de
-[`pruebas/e2e/cypress/e2e/`](../../e2e/cypress/e2e/):
+Se probó de extremo a extremo la interfaz web del proyecto (`interfaz/`, servida por nginx, que reenvía `/api/` al
+Gateway) con los escenarios de [`pruebas/e2e/cypress/e2e/`](../../e2e/cypress/e2e/):
 
 | ID | Casos | Qué se comprobó |
 |---|---|---|
-| MP-12 | 4 | Mensaje con credenciales incorrectas; el ADMIN ve todas las opciones; el OPERADOR no ve *Nuevo producto* ni *Usuarios* y aunque escriba la URL recibe "Sin permiso"; al cerrar sesión el token deja de servir (401) |
-| MP-13 | 4 | Error por cada campo inválido (en español); regla precio de venta ≥ costo; confirmación al guardar y el producto aparece en la búsqueda; aviso de SKU duplicado |
-| MP-14 | 3 | Repuestos compatibles con la Yamaha FZ16; con año 2022 (fuera de 2011-2019) no hay resultados; con 2015 sí |
-| MP-15 | 2 | Los indicadores del dashboard coinciden con lo que reporta Inventario y la lista de alertas tiene el mismo número de filas; el operador también ve las alertas |
+| MP-12 | 4 | Mensaje con credenciales incorrectas; el ADMIN ve *Usuarios*, *Registrar repuesto* y *Ajuste*; el OPERADOR no ve esas opciones y si llama la API de usuarios recibe 403; al salir, el token deja de servir (401) |
+| MP-13 | 4 | El formulario no se envía con datos inválidos o vacíos; error si el precio de venta no cubre el costo; confirmación al guardar y el repuesto aparece en la búsqueda; aviso de SKU duplicado |
+| MP-14 | 3 | Repuestos compatibles con la Yamaha FZ16; filtro combinado moto + categoría; mensaje cuando no hay resultados |
+| MP-15 | 2 | Los indicadores del panel (alertas y agotados) coinciden con lo que reporta Inventario y llevan al detalle; el operador también ve las alertas |
 
 Los 13 casos se ejecutaron en Chrome automatizado durante el desarrollo y **todos pasaron**. Para la evidencia en
 video se ejecutan con `npx cypress run` (ver [`pruebas/e2e/README.md`](../../e2e/README.md)).
