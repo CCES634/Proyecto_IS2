@@ -24,7 +24,7 @@ microservicios, contenerizada con Docker y orquestada con Kubernetes.
   │   Auth    │  │           │    │            │   │ Proveedores│    │  Alertas   │
   └─────┬─────┘  └─────┬─────┘    └─────┬──────┘   └─────┬──────┘    └──┬──────┬──┘
         │              │                │                │   (sin BD)    │      │
-   usuarios_db    catalogo_db     inventario_db     compras_db           │      │
+   mysql-usuarios mysql-catalogo  mysql-inventario mysql-compras         │      │
                        ▲                ▲                                │      │
                        └────────────────┴──── consultas REST ────────────┘      │
                                         └───────────────────────────────────────┘
@@ -45,8 +45,11 @@ Reportes → Inventario (`GET /api/inventario/existencias/alertas`) y
 Reportes → Catálogo (`POST /api/catalogo/productos/consulta`).
 Los servicios se encuentran por nombre gracias a los *Services* de Kubernetes (Service Discovery por DNS).
 
+Cada servicio con datos tiene **su propia instancia MySQL** en Kubernetes (un StatefulSet con volumen por servicio).
+La **interfaz web** (`interfaz/`) la sirve nginx, que reenvía las llamadas `/api/` al Gateway.
+
 **Tecnologías:** Python 3.12 · Flask · flask-smorest (Marshmallow + OpenAPI/Swagger) · SQLAlchemy · MySQL 8 ·
-PyJWT · Gunicorn · Docker · Kubernetes · Locust.
+PyJWT · Gunicorn · Docker · Kubernetes · nginx · HTML/CSS/JavaScript · Locust · Cypress.
 
 ## Estructura del repositorio
 
@@ -58,16 +61,22 @@ servicios/
   inventario/     Inventario
   compras/        Compras y Proveedores
   reportes/       Reportes y Alertas (sin base de datos)
-mysql/init.sql    Una base de datos y un usuario por microservicio
+interfaz/         Interfaz web (HTML/CSS/JS) servida por nginx
+mysql/init.sql    Bases y usuarios para Docker Compose (desarrollo)
 k8s/              Manifiestos de Kubernetes (despliegue oficial)
+docs/             Arquitectura, manual de instalación y documentación de la API (OpenAPI)
+scripts/          Arranque sin Docker en Windows (solo para practicar)
 docker-compose.yml  Entorno de desarrollo local (apoyo)
 pruebas/
   flujo_demo.py   Prueba de humo / guion de la demo (todo pasa por el Gateway)
   rendimiento/    Pruebas de rendimiento con Locust por integrante
-PrimeraEntrega/  SegundaEntrega/  TerceraEntrega/   Documentos y bitácoras de IA
+  e2e/            Pruebas E2E de la interfaz con Cypress (MP-12 a MP-15)
+PrimeraEntrega/ … CuartaEntrega/   Documentos y bitácoras de IA de cada entrega
 ```
 
 ## Cómo ejecutarlo
+
+Guía completa: [`docs/MANUAL_INSTALACION.md`](docs/MANUAL_INSTALACION.md) · Arquitectura: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) · API: [`docs/API.md`](docs/API.md)
 
 ### Opción 1 — Docker Compose (desarrollo local)
 
@@ -93,9 +102,11 @@ eval $(minikube docker-env)                  # PowerShell: & minikube -p minikub
 for s in gateway usuarios catalogo inventario compras reportes; do
   docker build -t motopartes/$s:1.0 servicios/$s
 done
+docker build -t motopartes/interfaz:1.0 interfaz
 kubectl apply -k k8s/
 kubectl get pods -n motopartes -w            # esperar a que todo esté Running/Ready
 python pruebas/flujo_demo.py http://$(minikube ip):30080
+# Interfaz web: http://$(minikube ip):30081   (o: minikube service interfaz -n motopartes --url)
 ```
 
 Ver [`k8s/README.md`](k8s/README.md) para el detalle de los manifiestos.
