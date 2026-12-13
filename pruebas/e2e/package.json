@@ -1,0 +1,12 @@
+{
+  "name": "motopartes-e2e",
+  "private": true,
+  "description": "Pruebas E2E de la interfaz web (MP-12 a MP-15) con Cypress",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run"
+  },
+  "devDependencies": {
+    "cypress": "^13.17.0"
+  }
+}
