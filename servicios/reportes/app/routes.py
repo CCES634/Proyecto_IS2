@@ -6,12 +6,14 @@ import math
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
+from flask import current_app, g, request
 from flask.views import MethodView
 from flask_smorest import Blueprint
 from marshmallow import Schema, fields, validate
 
 from . import fuentes
 from .common import requiere_rol
+from .rendimiento import cache, en_paralelo
 
 blp = Blueprint("reportes", __name__, url_prefix="/api/reportes",
                 description="Alertas de stock, reportes de inventario y dashboard")
@@ -47,9 +49,16 @@ def _info(producto):
     }
 
 
-def _stock_por_producto(bodega_id=None):
+def _con_cache(calcular):
+    """Aplica la caché del reporte; la clave es la ruta con sus parámetros."""
+    clave = request.full_path
+    valor, g.cache_hit = cache.obtener(clave, current_app.config["CACHE_SEGUNDOS"], calcular)
+    return valor
+
+
+def _stock_por_producto(bodega_id=None, existencias=None):
     por_producto = defaultdict(lambda: {"stock_total": 0, "desglose_bodegas": []})
-    for e in fuentes.existencias():
+    for e in existencias if existencias is not None else fuentes.existencias():
         if bodega_id and e["bodega_id"] != bodega_id:
             continue
         registro = por_producto[e["producto_id"]]
@@ -67,6 +76,10 @@ class Alertas(MethodView):
     @requiere_rol()
     def get(self, args):
         """RF09 - Productos con stock por debajo del umbral mínimo"""
+        return _con_cache(lambda: self._calcular(args))
+
+    @staticmethod
+    def _calcular(args):
         alertas = fuentes.alertas_inventario(solo_stock_bajo=True)
         catalogo = fuentes.productos([a["producto_id"] for a in alertas])
         prioridad = {"AGOTADO": 0, "CRITICO": 1, "BAJO": 2}
@@ -100,6 +113,10 @@ class Existencias(MethodView):
     @requiere_rol()
     def get(self, args):
         """RF11 - Existencias actuales por producto (con desglose por bodega)"""
+        return _con_cache(lambda: self._calcular(args))
+
+    @staticmethod
+    def _calcular(args):
         stock = _stock_por_producto(args.get("bodega_id"))
         catalogo = fuentes.productos(list(stock))
         datos = []
@@ -111,9 +128,11 @@ class Existencias(MethodView):
         return _paginar_lista(datos, args["page"], args["limit"])
 
 
-def _valorizacion():
-    stock = _stock_por_producto()
-    catalogo = fuentes.productos(list(stock))
+def _valorizacion(stock=None, catalogo=None):
+    if stock is None:
+        stock = _stock_por_producto()
+    if catalogo is None:
+        catalogo = fuentes.productos(list(stock))
     productos, por_bodega, por_categoria = [], defaultdict(float), defaultdict(float)
     for producto_id, registro in sorted(stock.items()):
         producto = catalogo.get(producto_id) or {}
@@ -142,20 +161,34 @@ class Valorizacion(MethodView):
     @requiere_rol()
     def get(self):
         """RF11 - Valorización del inventario a precio de costo"""
-        return _valorizacion()
+        return _con_cache(_valorizacion)
 
 
-def _rotacion(dias, top):
-    desde = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=dias)
-    salidas = {s["producto_id"]: s["cantidad_total"] for s in fuentes.resumen_movimientos("SALIDA", desde)}
-    stock = _stock_por_producto()
-    catalogo = fuentes.productos()  # todos los productos activos
+def _desde(dias):
+    return datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=dias)
+
+
+def _rotacion(dias, top, salidas=None, stock=None, catalogo=None):
+    """Mayor y menor rotación entre los productos que tienen stock o tuvieron salidas.
+
+    Optimización (Entrega 4): antes se descargaba el catálogo completo para cada
+    cálculo; ahora solo se consultan los productos que tienen algo que medir (un
+    producto sin stock y sin salidas no tiene rotación)."""
+    desde = _desde(dias)
+    if salidas is None or stock is None:
+        resumen, existencias = en_paralelo(
+            lambda: fuentes.resumen_movimientos("SALIDA", desde), fuentes.existencias)
+        salidas = {r["producto_id"]: r["cantidad_total"] for r in resumen}
+        stock = _stock_por_producto(existencias=existencias)
+    ids = set(stock) | set(salidas)
+    if catalogo is None:
+        catalogo = fuentes.productos(ids)
     filas = []
-    for producto_id, producto in catalogo.items():
+    for producto_id in sorted(ids):
         vendidas = salidas.get(producto_id, 0)
         actual = stock.get(producto_id, {}).get("stock_total", 0)
         filas.append({
-            "producto_id": producto_id, **_info(producto),
+            "producto_id": producto_id, **_info(catalogo.get(producto_id)),
             "unidades_salida": vendidas,
             "stock_actual": actual,
             # Índice simple: unidades que salieron por cada unidad en stock durante el periodo
@@ -173,7 +206,7 @@ class Rotacion(MethodView):
     @requiere_rol()
     def get(self, args):
         """RF11 - Productos con mayor y menor rotación en el periodo"""
-        return _rotacion(args["dias"], args["top"])
+        return _con_cache(lambda: _rotacion(args["dias"], args["top"]))
 
 
 @blp.route("/dashboard")
@@ -182,22 +215,35 @@ class Dashboard(MethodView):
     @requiere_rol()
     def get(self):
         """RF14 - Indicadores clave del inventario"""
-        valorizacion = _valorizacion()
-        alertas = fuentes.alertas_inventario(solo_stock_bajo=True)
-        rotacion = _rotacion(30, 5)
-        estados = defaultdict(int)
-        for a in alertas:
-            estados[a["estado_alerta"]] += 1
-        con_stock = [p for p in valorizacion["productos"] if p["stock_total"] > 0]
-        return {
-            "generado_en": datetime.now(timezone.utc).isoformat(),
-            "valor_total_inventario": valorizacion["valor_total"],
-            "unidades_en_stock": sum(p["stock_total"] for p in con_stock),
-            "productos_con_stock": len(con_stock),
-            "productos_en_alerta": len(alertas),
-            "quiebres_de_stock": estados.get("AGOTADO", 0),
-            "alertas_por_estado": dict(estados),
-            "valor_por_bodega": valorizacion["por_bodega"],
-            "top_mayor_rotacion": rotacion["mayor_rotacion"],
-            "top_menor_rotacion": rotacion["menor_rotacion"],
-        }
+        return _con_cache(_calcular_dashboard)
+
+
+def _calcular_dashboard():
+    # Las tres consultas a Inventario se hacen al mismo tiempo (antes: una tras otra)
+    existencias, alertas, resumen = en_paralelo(
+        fuentes.existencias,
+        lambda: fuentes.alertas_inventario(solo_stock_bajo=True),
+        lambda: fuentes.resumen_movimientos("SALIDA", _desde(30)),
+    )
+    stock = _stock_por_producto(existencias=existencias)
+    salidas = {r["producto_id"]: r["cantidad_total"] for r in resumen}
+    # Una sola consulta a Catálogo con todos los productos que necesitan los tres cálculos
+    catalogo = fuentes.productos(set(stock) | set(salidas))
+    valorizacion = _valorizacion(stock, catalogo)
+    rotacion = _rotacion(30, 5, salidas, stock, catalogo)
+    estados = defaultdict(int)
+    for a in alertas:
+        estados[a["estado_alerta"]] += 1
+    con_stock = [p for p in valorizacion["productos"] if p["stock_total"] > 0]
+    return {
+        "generado_en": datetime.now(timezone.utc).isoformat(),
+        "valor_total_inventario": valorizacion["valor_total"],
+        "unidades_en_stock": sum(p["stock_total"] for p in con_stock),
+        "productos_con_stock": len(con_stock),
+        "productos_en_alerta": len(alertas),
+        "quiebres_de_stock": estados.get("AGOTADO", 0),
+        "alertas_por_estado": dict(estados),
+        "valor_por_bodega": valorizacion["por_bodega"],
+        "top_mayor_rotacion": rotacion["mayor_rotacion"],
+        "top_menor_rotacion": rotacion["menor_rotacion"],
+    }
