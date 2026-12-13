@@ -13,7 +13,9 @@ print(f"[{hora()}] Abriendo una conexión con {SERVIDOR}/{TOPICO} y esperando av
 
 # stream=True deja la conexión abierta: el servidor envía cada mensaje en cuanto llega.
 with requests.get(f"{SERVIDOR}/{TOPICO}/json", stream=True, timeout=(10, None)) as respuesta:
-    for linea in respuesta.iter_lines():
+    # chunk_size=1: entregar cada línea apenas llega. Con el valor por defecto (512 bytes) requests
+    # espera a juntar 512 bytes y el aviso (~350 bytes) se quedaba retenido hasta el siguiente "keepalive".
+    for linea in respuesta.iter_lines(chunk_size=1):
         if not linea:
             continue
         evento = json.loads(linea)
