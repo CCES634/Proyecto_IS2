@@ -29,6 +29,7 @@ SERVICIOS = {
     "inventario": os.getenv("INVENTARIO_URL", "http://localhost:5003"),
     "compras": os.getenv("COMPRAS_URL", "http://localhost:5004"),
     "reportes": os.getenv("REPORTES_URL", "http://localhost:5005"),
+    "notificaciones": os.getenv("NOTIFICACIONES_URL", "http://localhost:5006"),
 }
 JWT_SECRET = os.getenv("JWT_SECRET", "cambiar-este-secreto-en-produccion")
 TIMEOUT_CONEXION = float(os.getenv("TIMEOUT_CONEXION", "2"))
