@@ -1,0 +1,992 @@
+{
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        },
+        "schemas": {
+            "Error": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "integer",
+                        "description": "Error code"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "Error name"
+                    },
+                    "message": {
+                        "type": "string",
+                        "description": "Error message"
+                    },
+                    "errors": {
+                        "type": "object",
+                        "description": "Errors",
+                        "additionalProperties": {}
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PaginationMetadata": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer",
+                        "description": "Total number of items."
+                    },
+                    "total_pages": {
+                        "type": "integer",
+                        "description": "Total number of pages."
+                    },
+                    "first_page": {
+                        "type": "integer",
+                        "description": "First available page number."
+                    },
+                    "last_page": {
+                        "type": "integer",
+                        "description": "Last available page number."
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": "Current page number."
+                    },
+                    "previous_page": {
+                        "type": "integer",
+                        "description": "Previous page number."
+                    },
+                    "next_page": {
+                        "type": "integer",
+                        "description": "Next page number."
+                    }
+                },
+                "additionalProperties": false
+            },
+            "Proveedor": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "nit": {
+                        "type": "string",
+                        "pattern": "^[0-9]{6,12}(-[0-9])?$"
+                    },
+                    "razon_social": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 150
+                    },
+                    "contacto": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                    },
+                    "telefono": {
+                        "type": "string",
+                        "pattern": "^[0-9+ ]{7,20}$",
+                        "nullable": true
+                    },
+                    "correo": {
+                        "type": "string",
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "direccion": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "nullable": true
+                    },
+                    "activo": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "productos_ids": {
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "nit",
+                    "razon_social"
+                ],
+                "additionalProperties": false
+            },
+            "ProveedoresPaginados": {
+                "type": "object",
+                "properties": {
+                    "pagina_actual": {
+                        "type": "integer"
+                    },
+                    "total_paginas": {
+                        "type": "integer"
+                    },
+                    "total_registros": {
+                        "type": "integer"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Proveedor"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ProveedorActualizar": {
+                "type": "object",
+                "properties": {
+                    "razon_social": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 150
+                    },
+                    "contacto": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                    },
+                    "telefono": {
+                        "type": "string",
+                        "pattern": "^[0-9+ ]{7,20}$",
+                        "nullable": true
+                    },
+                    "correo": {
+                        "type": "string",
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "direccion": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "nullable": true
+                    },
+                    "activo": {
+                        "type": "boolean"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ProveedorProducto": {
+                "type": "object",
+                "properties": {
+                    "producto_id": {
+                        "type": "integer"
+                    },
+                    "costo_referencia": {
+                        "type": "number",
+                        "minimum": 0.0,
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "producto_id"
+                ],
+                "additionalProperties": false
+            },
+            "DetalleOrden": {
+                "type": "object",
+                "properties": {
+                    "producto_id": {
+                        "type": "integer"
+                    },
+                    "cantidad": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100000
+                    },
+                    "costo_unitario": {
+                        "type": "number",
+                        "minimum": 0.0
+                    },
+                    "cantidad_recibida": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "pendiente": {
+                        "type": "integer",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "cantidad",
+                    "costo_unitario",
+                    "producto_id"
+                ],
+                "additionalProperties": false
+            },
+            "RecepcionResumen": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "transaccion_inventario": {
+                        "type": "string"
+                    },
+                    "fecha": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "usuario_id": {
+                        "type": "integer"
+                    },
+                    "observacion": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "detalles": {
+                        "readOnly": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "Orden": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "codigo": {
+                        "type": "string"
+                    },
+                    "proveedor_id": {
+                        "type": "integer"
+                    },
+                    "proveedor": {
+                        "readOnly": true
+                    },
+                    "bodega_id": {
+                        "type": "integer"
+                    },
+                    "estado": {
+                        "type": "string"
+                    },
+                    "observacion": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "fecha_creacion": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "fecha_esperada": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "actualizado_en": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "usuario_id": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "number"
+                    },
+                    "detalles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DetalleOrden"
+                        }
+                    },
+                    "recepciones": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RecepcionResumen"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "OrdenesPaginadas": {
+                "type": "object",
+                "properties": {
+                    "pagina_actual": {
+                        "type": "integer"
+                    },
+                    "total_paginas": {
+                        "type": "integer"
+                    },
+                    "total_registros": {
+                        "type": "integer"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Orden"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "OrdenCrear": {
+                "type": "object",
+                "properties": {
+                    "proveedor_id": {
+                        "type": "integer"
+                    },
+                    "bodega_id": {
+                        "type": "integer",
+                        "description": "Bodega donde se recibirá"
+                    },
+                    "fecha_esperada": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "observacion": {
+                        "type": "string",
+                        "maxLength": 300,
+                        "nullable": true
+                    },
+                    "detalles": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                            "$ref": "#/components/schemas/DetalleOrden"
+                        }
+                    }
+                },
+                "required": [
+                    "bodega_id",
+                    "detalles",
+                    "proveedor_id"
+                ],
+                "additionalProperties": false
+            },
+            "CambioEstado": {
+                "type": "object",
+                "properties": {
+                    "estado": {
+                        "type": "string",
+                        "enum": [
+                            "ENVIADA",
+                            "CANCELADA"
+                        ]
+                    }
+                },
+                "required": [
+                    "estado"
+                ],
+                "additionalProperties": false
+            },
+            "DetalleRecepcion": {
+                "type": "object",
+                "properties": {
+                    "producto_id": {
+                        "type": "integer"
+                    },
+                    "cantidad": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100000
+                    }
+                },
+                "required": [
+                    "cantidad",
+                    "producto_id"
+                ],
+                "additionalProperties": false
+            },
+            "Recepcion": {
+                "type": "object",
+                "properties": {
+                    "observacion": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 300
+                    },
+                    "detalles": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                            "$ref": "#/components/schemas/DetalleRecepcion"
+                        }
+                    }
+                },
+                "required": [
+                    "detalles"
+                ],
+                "additionalProperties": false
+            }
+        },
+        "responses": {
+            "UNPROCESSABLE_CONTENT": {
+                "description": "Unprocessable Content",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            },
+            "DEFAULT_ERROR": {
+                "description": "Default error response",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "security": [
+        {
+            "bearerAuth": []
+        }
+    ],
+    "paths": {
+        "/api/compras/proveedores": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "description": "Busca por razón social o NIT",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "producto_id",
+                        "description": "Proveedores que suministran este producto",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "activo",
+                        "schema": {
+                            "type": "boolean",
+                            "default": true
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "minimum": 1,
+                            "maximum": 500
+                        },
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProveedoresPaginados"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Lista y busca proveedores",
+                "tags": [
+                    "compras"
+                ]
+            },
+            "post": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Proveedor"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Proveedor"
+                            }
+                        }
+                    }
+                },
+                "summary": "Registra un proveedor",
+                "tags": [
+                    "compras"
+                ]
+            }
+        },
+        "/api/compras/proveedores/{proveedor_id}": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Proveedor"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Consulta un proveedor",
+                "tags": [
+                    "compras"
+                ]
+            },
+            "put": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Proveedor"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProveedorActualizar"
+                            }
+                        }
+                    }
+                },
+                "summary": "Actualiza un proveedor",
+                "tags": [
+                    "compras"
+                ]
+            },
+            "delete": {
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Da de baja un proveedor (no puede tener órdenes abiertas)",
+                "tags": [
+                    "compras"
+                ]
+            },
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "proveedor_id",
+                    "required": true,
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                }
+            ]
+        },
+        "/api/compras/proveedores/{proveedor_id}/productos": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ProveedorProducto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Productos que suministra un proveedor",
+                "tags": [
+                    "compras"
+                ]
+            },
+            "post": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProveedorProducto"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProveedorProducto"
+                            }
+                        }
+                    }
+                },
+                "summary": "Asocia un producto del catálogo al proveedor",
+                "tags": [
+                    "compras"
+                ]
+            },
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "proveedor_id",
+                    "required": true,
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                }
+            ]
+        },
+        "/api/compras/proveedores/{proveedor_id}/productos/{producto_id}": {
+            "delete": {
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Elimina la asociación producto - proveedor",
+                "tags": [
+                    "compras"
+                ]
+            },
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "proveedor_id",
+                    "required": true,
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                },
+                {
+                    "in": "path",
+                    "name": "producto_id",
+                    "required": true,
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                }
+            ]
+        },
+        "/api/compras/ordenes": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "estado",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "BORRADOR",
+                                "ENVIADA",
+                                "RECIBIDA_PARCIAL",
+                                "RECIBIDA",
+                                "CANCELADA"
+                            ]
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "proveedor_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "minimum": 1,
+                            "maximum": 500
+                        },
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrdenesPaginadas"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Lista órdenes de compra",
+                "tags": [
+                    "compras"
+                ]
+            },
+            "post": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Orden"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OrdenCrear"
+                            }
+                        }
+                    }
+                },
+                "summary": "Genera una orden de compra en estado BORRADOR",
+                "tags": [
+                    "compras"
+                ]
+            }
+        },
+        "/api/compras/ordenes/{orden_id}": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Orden"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Consulta una orden con sus detalles y recepciones",
+                "tags": [
+                    "compras"
+                ]
+            },
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "orden_id",
+                    "required": true,
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                }
+            ]
+        },
+        "/api/compras/ordenes/{orden_id}/estado": {
+            "patch": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Orden"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CambioEstado"
+                            }
+                        }
+                    }
+                },
+                "summary": "Cambia el estado de la orden (BORRADOR -> ENVIADA, o cancelación)",
+                "tags": [
+                    "compras"
+                ]
+            },
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "orden_id",
+                    "required": true,
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                }
+            ]
+        },
+        "/api/compras/ordenes/{orden_id}/recepciones": {
+            "post": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Orden"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Recepcion"
+                            }
+                        }
+                    }
+                },
+                "summary": "Recibe mercancía contra la orden y registra la entrada en Inventario",
+                "tags": [
+                    "compras"
+                ]
+            },
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "orden_id",
+                    "required": true,
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                }
+            ]
+        }
+    },
+    "info": {
+        "title": "Servicio de Compras y Proveedores - MotoPartes Andina",
+        "version": "1.0.0"
+    },
+    "tags": [
+        {
+            "name": "compras",
+            "description": "Proveedores, órdenes de compra y recepción de mercancía"
+        }
+    ],
+    "openapi": "3.0.3"
+}

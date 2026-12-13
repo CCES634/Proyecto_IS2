@@ -1,0 +1,1443 @@
+{
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        },
+        "schemas": {
+            "Error": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "integer",
+                        "description": "Error code"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "Error name"
+                    },
+                    "message": {
+                        "type": "string",
+                        "description": "Error message"
+                    },
+                    "errors": {
+                        "type": "object",
+                        "description": "Errors",
+                        "additionalProperties": {}
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PaginationMetadata": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer",
+                        "description": "Total number of items."
+                    },
+                    "total_pages": {
+                        "type": "integer",
+                        "description": "Total number of pages."
+                    },
+                    "first_page": {
+                        "type": "integer",
+                        "description": "First available page number."
+                    },
+                    "last_page": {
+                        "type": "integer",
+                        "description": "Last available page number."
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": "Current page number."
+                    },
+                    "previous_page": {
+                        "type": "integer",
+                        "description": "Previous page number."
+                    },
+                    "next_page": {
+                        "type": "integer",
+                        "description": "Next page number."
+                    }
+                },
+                "additionalProperties": false
+            },
+            "Bodega": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "codigo": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9-]{2,20}$"
+                    },
+                    "nombre": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 100
+                    },
+                    "direccion": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "nullable": true
+                    },
+                    "activa": {
+                        "type": "boolean",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "codigo",
+                    "nombre"
+                ],
+                "additionalProperties": false
+            },
+            "BodegaActualizar": {
+                "type": "object",
+                "properties": {
+                    "nombre": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 100
+                    },
+                    "direccion": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "nullable": true
+                    },
+                    "activa": {
+                        "type": "boolean"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "Existencia": {
+                "type": "object",
+                "properties": {
+                    "producto_id": {
+                        "type": "integer"
+                    },
+                    "bodega_id": {
+                        "type": "integer"
+                    },
+                    "bodega": {
+                        "readOnly": true
+                    },
+                    "cantidad": {
+                        "type": "integer"
+                    },
+                    "costo_promedio": {
+                        "type": "number"
+                    },
+                    "actualizado_en": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ExistenciasPaginadas": {
+                "type": "object",
+                "properties": {
+                    "pagina_actual": {
+                        "type": "integer"
+                    },
+                    "total_paginas": {
+                        "type": "integer"
+                    },
+                    "total_registros": {
+                        "type": "integer"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Existencia"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "DesgloseBodega": {
+                "type": "object",
+                "properties": {
+                    "bodega_id": {
+                        "type": "integer"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    },
+                    "cantidad": {
+                        "type": "integer"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "StockProducto": {
+                "type": "object",
+                "properties": {
+                    "producto_id": {
+                        "type": "integer"
+                    },
+                    "stock_total": {
+                        "type": "integer"
+                    },
+                    "stock_minimo_configurado": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "estado_alerta": {
+                        "type": "string"
+                    },
+                    "desglose_bodegas": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DesgloseBodega"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "AlertasRespuesta": {
+                "type": "object",
+                "properties": {
+                    "pagina_actual": {
+                        "type": "integer"
+                    },
+                    "total_paginas": {
+                        "type": "integer"
+                    },
+                    "total_registros": {
+                        "type": "integer"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StockProducto"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "Umbral": {
+                "type": "object",
+                "properties": {
+                    "producto_id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "stock_minimo": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100000
+                    }
+                },
+                "required": [
+                    "stock_minimo"
+                ],
+                "additionalProperties": false
+            },
+            "DetalleEntrada": {
+                "type": "object",
+                "properties": {
+                    "producto_id": {
+                        "type": "integer"
+                    },
+                    "cantidad": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100000
+                    },
+                    "costo_unitario": {
+                        "type": "number",
+                        "default": null,
+                        "minimum": 0.0,
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "cantidad",
+                    "producto_id"
+                ],
+                "additionalProperties": false
+            },
+            "Entrada": {
+                "type": "object",
+                "properties": {
+                    "orden_compra_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "proveedor_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "bodega_id": {
+                        "type": "integer"
+                    },
+                    "observacion": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 300
+                    },
+                    "detalles": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                            "$ref": "#/components/schemas/DetalleEntrada"
+                        }
+                    }
+                },
+                "required": [
+                    "bodega_id",
+                    "detalles"
+                ],
+                "additionalProperties": false
+            },
+            "MovimientoRespuesta": {
+                "type": "object",
+                "properties": {
+                    "transaccion_id": {
+                        "type": "string"
+                    },
+                    "mensaje": {
+                        "type": "string"
+                    },
+                    "fecha_registro": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "DetalleSalida": {
+                "type": "object",
+                "properties": {
+                    "producto_id": {
+                        "type": "integer"
+                    },
+                    "cantidad": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100000
+                    },
+                    "precio_venta_unitario": {
+                        "type": "number",
+                        "default": null,
+                        "minimum": 0.0,
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "cantidad",
+                    "producto_id"
+                ],
+                "additionalProperties": false
+            },
+            "Salida": {
+                "type": "object",
+                "properties": {
+                    "comprobante_venta_id": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                    },
+                    "bodega_id": {
+                        "type": "integer"
+                    },
+                    "observacion": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 300
+                    },
+                    "detalles": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                            "$ref": "#/components/schemas/DetalleSalida"
+                        }
+                    }
+                },
+                "required": [
+                    "bodega_id",
+                    "detalles"
+                ],
+                "additionalProperties": false
+            },
+            "DetalleAjuste": {
+                "type": "object",
+                "properties": {
+                    "producto_id": {
+                        "type": "integer"
+                    },
+                    "cantidad_contada": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100000
+                    }
+                },
+                "required": [
+                    "cantidad_contada",
+                    "producto_id"
+                ],
+                "additionalProperties": false
+            },
+            "Ajuste": {
+                "type": "object",
+                "properties": {
+                    "bodega_id": {
+                        "type": "integer"
+                    },
+                    "observacion": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 300
+                    },
+                    "detalles": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                            "$ref": "#/components/schemas/DetalleAjuste"
+                        }
+                    }
+                },
+                "required": [
+                    "bodega_id",
+                    "detalles",
+                    "observacion"
+                ],
+                "additionalProperties": false
+            },
+            "DetalleCantidad": {
+                "type": "object",
+                "properties": {
+                    "producto_id": {
+                        "type": "integer"
+                    },
+                    "cantidad": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100000
+                    }
+                },
+                "required": [
+                    "cantidad",
+                    "producto_id"
+                ],
+                "additionalProperties": false
+            },
+            "Traslado": {
+                "type": "object",
+                "properties": {
+                    "bodega_origen_id": {
+                        "type": "integer"
+                    },
+                    "bodega_destino_id": {
+                        "type": "integer"
+                    },
+                    "observacion": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 300
+                    },
+                    "detalles": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                            "$ref": "#/components/schemas/DetalleCantidad"
+                        }
+                    }
+                },
+                "required": [
+                    "bodega_destino_id",
+                    "bodega_origen_id",
+                    "detalles"
+                ],
+                "additionalProperties": false
+            },
+            "Devolucion": {
+                "type": "object",
+                "properties": {
+                    "tipo": {
+                        "type": "string",
+                        "enum": [
+                            "CLIENTE",
+                            "PROVEEDOR"
+                        ]
+                    },
+                    "bodega_id": {
+                        "type": "integer"
+                    },
+                    "referencia": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                    },
+                    "proveedor_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "observacion": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 300
+                    },
+                    "detalles": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                            "$ref": "#/components/schemas/DetalleCantidad"
+                        }
+                    }
+                },
+                "required": [
+                    "bodega_id",
+                    "detalles",
+                    "observacion",
+                    "tipo"
+                ],
+                "additionalProperties": false
+            },
+            "Kardex": {
+                "type": "object",
+                "properties": {
+                    "fecha": {
+                        "readOnly": true
+                    },
+                    "codigo": {
+                        "readOnly": true
+                    },
+                    "tipo": {
+                        "readOnly": true
+                    },
+                    "producto_id": {
+                        "type": "integer"
+                    },
+                    "bodega_id": {
+                        "type": "integer"
+                    },
+                    "cantidad": {
+                        "type": "integer"
+                    },
+                    "saldo_resultante": {
+                        "type": "integer"
+                    },
+                    "costo_unitario": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "referencia": {
+                        "readOnly": true
+                    },
+                    "usuario_id": {
+                        "readOnly": true
+                    },
+                    "usuario_correo": {
+                        "readOnly": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "KardexPaginado": {
+                "type": "object",
+                "properties": {
+                    "pagina_actual": {
+                        "type": "integer"
+                    },
+                    "total_paginas": {
+                        "type": "integer"
+                    },
+                    "total_registros": {
+                        "type": "integer"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Kardex"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "DetalleMovimiento": {
+                "type": "object",
+                "properties": {
+                    "producto_id": {
+                        "type": "integer"
+                    },
+                    "bodega_id": {
+                        "type": "integer"
+                    },
+                    "cantidad": {
+                        "type": "integer"
+                    },
+                    "costo_unitario": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "precio_unitario": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "saldo_resultante": {
+                        "type": "integer"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "Movimiento": {
+                "type": "object",
+                "properties": {
+                    "codigo": {
+                        "type": "string"
+                    },
+                    "tipo": {
+                        "type": "string"
+                    },
+                    "bodega_id": {
+                        "type": "integer"
+                    },
+                    "bodega_destino_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "referencia": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "proveedor_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "observacion": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "usuario_id": {
+                        "type": "integer"
+                    },
+                    "usuario_correo": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "fecha": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "detalles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DetalleMovimiento"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ResumenItem": {
+                "type": "object",
+                "properties": {
+                    "producto_id": {
+                        "type": "integer"
+                    },
+                    "cantidad_total": {
+                        "type": "integer"
+                    },
+                    "numero_movimientos": {
+                        "type": "integer"
+                    }
+                },
+                "additionalProperties": false
+            }
+        },
+        "responses": {
+            "DEFAULT_ERROR": {
+                "description": "Default error response",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            },
+            "UNPROCESSABLE_CONTENT": {
+                "description": "Unprocessable Content",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "security": [
+        {
+            "bearerAuth": []
+        }
+    ],
+    "paths": {
+        "/api/inventario/bodegas": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Bodega"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Lista las bodegas",
+                "tags": [
+                    "inventario"
+                ]
+            },
+            "post": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Bodega"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Bodega"
+                            }
+                        }
+                    }
+                },
+                "summary": "Crea una bodega",
+                "tags": [
+                    "inventario"
+                ]
+            }
+        },
+        "/api/inventario/bodegas/{bodega_id}": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Bodega"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Consulta una bodega",
+                "tags": [
+                    "inventario"
+                ]
+            },
+            "put": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Bodega"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BodegaActualizar"
+                            }
+                        }
+                    }
+                },
+                "summary": "Actualiza o desactiva una bodega",
+                "tags": [
+                    "inventario"
+                ]
+            },
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "bodega_id",
+                    "required": true,
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                }
+            ]
+        },
+        "/api/inventario/existencias": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "producto_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "bodega_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "con_stock",
+                        "description": "true = solo saldos mayores a cero",
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer",
+                            "default": 50,
+                            "minimum": 1,
+                            "maximum": 500
+                        },
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExistenciasPaginadas"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Consulta saldos por producto y/o bodega",
+                "tags": [
+                    "inventario"
+                ]
+            }
+        },
+        "/api/inventario/existencias/producto/{producto_id}": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockProducto"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Stock total de un producto y su desglose por bodega",
+                "tags": [
+                    "inventario"
+                ]
+            },
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "producto_id",
+                    "required": true,
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                }
+            ]
+        },
+        "/api/inventario/existencias/alertas": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "solo_stock_bajo",
+                        "schema": {
+                            "type": "boolean",
+                            "default": true
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer",
+                            "default": 50,
+                            "minimum": 1,
+                            "maximum": 500
+                        },
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AlertasRespuesta"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Existencias frente al umbral mínimo (contrato Reportes -> Inventario)",
+                "tags": [
+                    "inventario"
+                ]
+            }
+        },
+        "/api/inventario/umbrales": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Umbral"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Lista los umbrales de stock mínimo configurados",
+                "tags": [
+                    "inventario"
+                ]
+            }
+        },
+        "/api/inventario/umbrales/{producto_id}": {
+            "put": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Umbral"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Umbral"
+                            }
+                        }
+                    }
+                },
+                "summary": "Configura el stock mínimo de un producto (RF09)",
+                "tags": [
+                    "inventario"
+                ]
+            },
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "producto_id",
+                    "required": true,
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                }
+            ]
+        },
+        "/api/inventario/movimientos/entradas": {
+            "post": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MovimientoRespuesta"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Entrada"
+                            }
+                        }
+                    }
+                },
+                "summary": "Registra una entrada de mercancía (compras, recepciones)",
+                "tags": [
+                    "inventario"
+                ]
+            }
+        },
+        "/api/inventario/movimientos/salidas": {
+            "post": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MovimientoRespuesta"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Salida"
+                            }
+                        }
+                    }
+                },
+                "summary": "Registra una salida de mercancía (ventas, despachos)",
+                "tags": [
+                    "inventario"
+                ]
+            }
+        },
+        "/api/inventario/movimientos/ajustes": {
+            "post": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MovimientoRespuesta"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ajuste"
+                            }
+                        }
+                    }
+                },
+                "summary": "Ajusta el saldo según el conteo físico (solo administradores)",
+                "tags": [
+                    "inventario"
+                ]
+            }
+        },
+        "/api/inventario/movimientos/traslados": {
+            "post": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MovimientoRespuesta"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Traslado"
+                            }
+                        }
+                    }
+                },
+                "summary": "Traslada mercancía entre bodegas",
+                "tags": [
+                    "inventario"
+                ]
+            }
+        },
+        "/api/inventario/movimientos/devoluciones": {
+            "post": {
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MovimientoRespuesta"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Devolucion"
+                            }
+                        }
+                    }
+                },
+                "summary": "Registra devoluciones de clientes (entra stock) o a proveedores (sale stock)",
+                "tags": [
+                    "inventario"
+                ]
+            }
+        },
+        "/api/inventario/kardex": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "producto_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "bodega_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "tipo",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "ENTRADA",
+                                "SALIDA",
+                                "AJUSTE",
+                                "TRASLADO",
+                                "DEVOLUCION_CLIENTE",
+                                "DEVOLUCION_PROVEEDOR"
+                            ]
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "desde",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "hasta",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer",
+                            "default": 50,
+                            "minimum": 1,
+                            "maximum": 500
+                        },
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/KardexPaginado"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Kardex: histórico de movimientos con usuario, fecha y saldo resultante",
+                "tags": [
+                    "inventario"
+                ]
+            }
+        },
+        "/api/inventario/movimientos/{codigo}": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Movimiento"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Consulta un movimiento por su código de transacción",
+                "tags": [
+                    "inventario"
+                ]
+            },
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "codigo",
+                    "required": true,
+                    "schema": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                }
+            ]
+        },
+        "/api/inventario/movimientos/resumen": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "tipo",
+                        "schema": {
+                            "type": "string",
+                            "default": "SALIDA",
+                            "enum": [
+                                "ENTRADA",
+                                "SALIDA",
+                                "AJUSTE",
+                                "TRASLADO",
+                                "DEVOLUCION_CLIENTE",
+                                "DEVOLUCION_PROVEEDOR"
+                            ]
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "desde",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        },
+                        "required": false
+                    },
+                    {
+                        "in": "query",
+                        "name": "hasta",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        },
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "422": {
+                        "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+                    },
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ResumenItem"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/DEFAULT_ERROR"
+                    }
+                },
+                "summary": "Cantidades totales movidas por producto (insumo para el reporte de rotación)",
+                "tags": [
+                    "inventario"
+                ]
+            }
+        }
+    },
+    "info": {
+        "title": "Servicio de Inventario - MotoPartes Andina",
+        "version": "1.0.0"
+    },
+    "tags": [
+        {
+            "name": "inventario",
+            "description": "Bodegas, existencias, movimientos y kardex"
+        }
+    ],
+    "openapi": "3.0.3"
+}
