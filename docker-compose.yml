@@ -12,6 +12,8 @@ x-entorno-comun: &entorno-comun
   JWT_SECRET: ${JWT_SECRET:-secreto-desarrollo-motopartes-2026}
   CATALOGO_URL: http://catalogo:5000
   INVENTARIO_URL: http://inventario:5000
+  REPORTES_URL: http://reportes:5000
+  NOTIFICACIONES_URL: http://notificaciones:5000
 
 services:
   interfaz:
@@ -27,6 +29,9 @@ services:
       - ./interfaz/panel.js:/usr/share/nginx/html/panel.js:ro
       - ./interfaz/logo.png:/usr/share/nginx/html/logo.png:ro
       - ./interfaz/taller.png:/usr/share/nginx/html/taller.png:ro
+      - ./interfaz/sw.js:/usr/share/nginx/html/sw.js:ro
+      - ./interfaz/notificaciones.js:/usr/share/nginx/html/notificaciones.js:ro
+      - ./interfaz/notificaciones.css:/usr/share/nginx/html/notificaciones.css:ro
 
   mysql:
     image: mysql:8.4
@@ -80,11 +85,23 @@ services:
     environment:
       <<: *entorno-comun
 
+  # Notificaciones push (ejemplo 2 de la exposición). Guarda suscripciones e historial en su propia
+  # base SQLite (volumen), para no depender de recrear el volumen de MySQL.
+  notificaciones:
+    build: ./servicios/notificaciones
+    image: motopartes/notificaciones:1.0
+    restart: unless-stopped
+    environment:
+      <<: *entorno-comun
+      DATABASE_URL: sqlite:////datos/notificaciones.db
+    volumes:
+      - notificaciones-data:/datos
+
   gateway:
     build: ./servicios/gateway
     image: motopartes/gateway:1.0
     restart: unless-stopped
-    depends_on: [usuarios, catalogo, inventario, compras, reportes]
+    depends_on: [usuarios, catalogo, inventario, compras, reportes, notificaciones]
     ports:
       - "127.0.0.1:8000:8000"
     environment:
@@ -94,6 +111,8 @@ services:
       INVENTARIO_URL: http://inventario:5000
       COMPRAS_URL: http://compras:5000
       REPORTES_URL: http://reportes:5000
+      NOTIFICACIONES_URL: http://notificaciones:5000
 
 volumes:
   mysql-data:
+  notificaciones-data:
