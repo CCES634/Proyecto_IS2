@@ -12,3 +12,4 @@ resources:
   - compras.yaml
   - reportes.yaml
   - gateway.yaml
+  - interfaz.yaml
