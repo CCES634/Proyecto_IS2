@@ -10,6 +10,7 @@ from sqlalchemy.orm import lazyload
 
 from .clientes import llamar_servicio
 from .common import obtener_logger, usuario_actual
+from .eventos import avisar_stock_bajo, productos_que_cruzaron_el_minimo
 from .models import Bodega, DetalleMovimiento, Existencia, Movimiento, UmbralStock, ahora, db
 
 REINTENTOS = 3
@@ -150,6 +151,7 @@ def _registrar_movimiento(tipo, bodega_id, lineas, bodega_destino_id=None, refer
             saldo_resultante=saldo,
         ))
     db.session.commit()
+    avisar_stock_bajo(productos_que_cruzaron_el_minimo(lineas))
     return movimiento
 
 

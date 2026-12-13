@@ -12,6 +12,10 @@ class Config:
     CATALOGO_URL = os.getenv("CATALOGO_URL", "http://localhost:5002")
     VALIDAR_PRODUCTOS = os.getenv("VALIDAR_PRODUCTOS", "true").lower() == "true"
 
+    # Evento de stock bajo hacia Reportes y Alertas (que dispara la notificación push)
+    REPORTES_URL = os.getenv("REPORTES_URL", "http://localhost:5005")
+    NOTIFICAR_ALERTAS = os.getenv("NOTIFICAR_ALERTAS", "true").lower() == "true"
+
     # Bodegas, umbrales y saldos de ejemplo
     DATOS_DEMO = os.getenv("DATOS_DEMO", "true").lower() == "true"
 
