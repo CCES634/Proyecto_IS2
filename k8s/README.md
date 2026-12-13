@@ -11,14 +11,15 @@
 | `inventario.yaml` | Deployment + Service ClusterIP + HPA | Inventario (2 a 5 réplicas, el de mayor carga) |
 | `compras.yaml` | Deployment + Service ClusterIP | Compras y Proveedores |
 | `reportes.yaml` | Deployment + Service ClusterIP | Reportes y Alertas |
-| `gateway.yaml` | Deployment + Service **NodePort 30080** + HPA | API Gateway: único punto de entrada |
+| `gateway.yaml` | Deployment + Service **NodePort 30080** + HPA | API Gateway: único punto de entrada a la API |
+| `interfaz.yaml` | Deployment + Service **NodePort 30081** | Interfaz web (nginx); reenvía `/api/` al Gateway |
 | `kustomization.yaml` | — | Permite aplicar todo con `kubectl apply -k k8s/` |
 
 Decisiones:
 
 - **Service Discovery:** cada Deployment tiene un Service con el mismo nombre; los servicios se llaman por DNS
   interno (`http://inventario:5000`). Las URLs están en el ConfigMap.
-- **Redes:** solo el Gateway es `NodePort`; los demás son `ClusterIP` (no accesibles desde fuera del clúster).
+- **Redes:** solo la interfaz (30081) y el Gateway (30080) son `NodePort`; los microservicios y las bases son `ClusterIP` (no accesibles desde fuera del clúster).
 - **Volúmenes:** cada MySQL usa un `PersistentVolumeClaim` (`volumeClaimTemplates`); los datos sobreviven a reinicios del pod.
 - **Variables de entorno:** `envFrom` del ConfigMap + `secretKeyRef` para credenciales.
 - **Salud:** `readinessProbe` y `livenessProbe` sobre `/health` (los servicios con BD verifican la conexión).
@@ -36,6 +37,7 @@ eval $(minikube docker-env)
 for s in gateway usuarios catalogo inventario compras reportes; do
   docker build -t motopartes/$s:1.0 ../servicios/$s
 done
+docker build -t motopartes/interfaz:1.0 ../interfaz
 
 kubectl apply -k .
 kubectl get pods -n motopartes -w
@@ -46,6 +48,7 @@ En Windows (PowerShell) el paso de `docker-env` es:
 ```powershell
 & minikube -p minikube docker-env --shell powershell | Invoke-Expression
 foreach ($s in "gateway","usuarios","catalogo","inventario","compras","reportes") { docker build -t "motopartes/${s}:1.0" "..\servicios\$s" }
+docker build -t motopartes/interfaz:1.0 ..\interfaz
 ```
 
 URL del Gateway: `http://$(minikube ip):30080` (con el driver Docker en Windows/Mac puede ser necesario

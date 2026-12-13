@@ -14,9 +14,10 @@ timeout /t 4 >nul
 start "compras :5004"    cmd /k "cd servicios\compras && python -m flask --app wsgi run -p 5004"
 start "reportes :5005"   cmd /k "cd servicios\reportes && python -m flask --app wsgi run -p 5005"
 start "gateway :8000"    cmd /k "cd servicios\gateway && python -m flask --app gateway run -p 8000"
+start "interfaz :8080"   cmd /k "python interfaz\vista_previa.py --gateway http://localhost:8000 --puerto 8080"
 timeout /t 6 >nul
 echo.
-echo Sistema arriba en http://localhost:8000   (Swagger: http://localhost:8000/api/catalogo/docs/)
+echo Interfaz: http://127.0.0.1:8080   API: http://localhost:8000   (Swagger: http://localhost:8000/api/catalogo/docs/)
 echo Ejecutando la demo...
 python pruebas\flujo_demo.py
 pause
