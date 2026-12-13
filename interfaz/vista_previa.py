@@ -7,7 +7,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ARCHIVOS = {"/logo.png": ("logo.png", "image/png"), "/taller.png": ("taller.png", "image/png"), "/": ("index.html", "text/html"), "/panel.js": ("panel.js", "text/javascript"),
-            "/estilos.css": ("estilos.css", "text/css")}
+            "/estilos.css": ("estilos.css", "text/css"),
+            "/notificaciones.js": ("notificaciones.js", "text/javascript"), "/sw.js": ("sw.js", "text/javascript"),
+            "/notificaciones.css": ("notificaciones.css", "text/css")}
 RAIZ = Path(__file__).resolve().parent
 
 

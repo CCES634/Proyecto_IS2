@@ -1,0 +1,14 @@
+/* Campanita y botón de avisos push (ejemplo 2 de la exposición). */
+#campana { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+#campana svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#contador-avisos { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px;
+  border-radius: 10px; background: #e11d48; color: #fff; font-size: .72rem; font-weight: 700; line-height: 20px; text-align: center; }
+#lista-avisos { position: fixed; top: 84px; right: 3%; z-index: 20; width: min(92vw, 380px); max-height: 70vh; overflow: auto;
+  background: #fff; color: #10345a; border-radius: 12px; box-shadow: 0 10px 34px #00000040; padding: 1rem; }
+#lista-avisos h2 { font-size: 1rem; margin: 0 0 .6rem; }
+.aviso-item { border-left: 4px solid #07549b; background: #f3f8fd; border-radius: 6px; padding: .55rem .7rem; margin-bottom: .5rem; }
+.aviso-item p { margin: .2rem 0; font-size: .88rem; }
+.aviso-item small { color: #5b6b7d; }
+.estado-AGOTADO { border-left-color: #e11d48; }
+.estado-CRITICO { border-left-color: #ea580c; }
+.estado-BAJO { border-left-color: #d97706; }
