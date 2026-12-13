@@ -1,0 +1,54 @@
+# Interfaz web (nginx). Sirve los archivos estáticos y reenvía /api/ al Service del Gateway,
+# así todas las peticiones siguen pasando por el API Gateway propio.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: interfaz
+  namespace: motopartes
+  labels:
+    app: interfaz
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: interfaz
+  template:
+    metadata:
+      labels:
+        app: interfaz
+    spec:
+      containers:
+        - name: interfaz
+          image: motopartes/interfaz:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            requests: { cpu: "50m", memory: "32Mi" }
+            limits:   { cpu: "200m", memory: "64Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: interfaz
+  namespace: motopartes
+spec:
+  type: NodePort
+  selector:
+    app: interfaz
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30081
